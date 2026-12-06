@@ -30,6 +30,8 @@ import com.sonozaki.data.settings.repositories.DeviceProtectionSettingsRepositor
 import com.sonozaki.data.settings.repositories.DeviceProtectionSettingsRepositoryImpl
 import com.sonozaki.data.settings.repositories.NotificationSettingsRepository
 import com.sonozaki.data.settings.repositories.NotificationSettingsRepositoryImpl
+import com.sonozaki.data.settings.repositories.PasswordLengthTriggerRepository
+import com.sonozaki.data.settings.repositories.PasswordLengthTriggerRepositoryImpl
 import com.sonozaki.root.repository.RootRepository
 import com.sonozaki.root.repository.RootRepositoryImpl
 import dagger.Binds
@@ -89,6 +91,10 @@ abstract class RepositoriesModule {
     @Binds
     @Singleton
     abstract fun provideButtonRepository(buttonSettingsRepositoryImpl: ButtonSettingsRepositoryImpl): ButtonSettingsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindPasswordLengthTriggerRepository(impl: PasswordLengthTriggerRepositoryImpl): PasswordLengthTriggerRepository
 
     @Binds
     @Singleton

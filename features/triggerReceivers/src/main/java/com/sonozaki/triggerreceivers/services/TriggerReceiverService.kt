@@ -20,6 +20,7 @@ import android.view.accessibility.AccessibilityEvent.TYPE_VIEW_TEXT_SELECTION_CH
 import com.sonozaki.entities.BruteforceDetectingMethod
 import com.sonozaki.entities.ButtonClicked
 import com.sonozaki.entities.MultiuserUIProtection
+import com.sonozaki.entities.PasswordLengthTriggerSettings
 import com.sonozaki.entities.PowerButtonTriggerOptions
 import com.sonozaki.entities.UsbSettings
 import com.sonozaki.resources.IO_DISPATCHER
@@ -35,6 +36,7 @@ import com.sonozaki.triggerreceivers.services.domain.usecases.GetButtonSettingsU
 import com.sonozaki.triggerreceivers.services.domain.usecases.GetButtonsRootDataUseCase
 import com.sonozaki.triggerreceivers.services.domain.usecases.GetDeviceProtectionSettings
 import com.sonozaki.triggerreceivers.services.domain.usecases.GetLogsEnabledUseCase
+import com.sonozaki.triggerreceivers.services.domain.usecases.GetPasswordLengthTriggerSettingsUseCase
 import com.sonozaki.triggerreceivers.services.domain.usecases.GetPasswordStatusUseCase
 import com.sonozaki.triggerreceivers.services.domain.usecases.GetPermissionsUseCase
 import com.sonozaki.triggerreceivers.services.domain.usecases.GetSettingsUseCase
@@ -49,9 +51,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -74,6 +78,12 @@ class TriggerReceiverService : AccessibilityService() {
 
     @Inject
     lateinit var passwordBuffer: LockScreenPasswordBuffer
+
+    @Inject
+    lateinit var passwordLengthTrigger: PasswordLengthTrigger
+
+    @Inject
+    lateinit var getPasswordLengthTriggerSettings: GetPasswordLengthTriggerSettingsUseCase
 
     @Inject
     lateinit var checkPasswordUseCase: CheckPasswordUseCase
@@ -144,6 +154,12 @@ class TriggerReceiverService : AccessibilityService() {
 
     override fun onCreate() {
         super.onCreate()
+        // Keep configuration changes and accessibility updates on the same thread.
+        coroutineScope.launch(Dispatchers.Main.immediate) {
+            getPasswordLengthTriggerSettings()
+                .catch { emit(PasswordLengthTriggerSettings()) }
+                .collect(passwordLengthTrigger::configure)
+        }
         coroutineScope.launch(dispatcher) {
             var cancelCallback: (() -> Unit)? = null
             try {
@@ -226,6 +242,7 @@ class TriggerReceiverService : AccessibilityService() {
         val screenUnlockedFilter = IntentFilter(Intent.ACTION_USER_PRESENT)
         val screenUnlockedReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
+                passwordLengthTrigger.reset()
                 coroutineScope.launch(dispatcher) {
                     if (checkBruteforceDetectionMethod()) {
                         onRightPasswordUseCase()
@@ -296,6 +313,9 @@ class TriggerReceiverService : AccessibilityService() {
             IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) }
         val buttonClickedReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
+                if (intent?.action == Intent.ACTION_SCREEN_OFF) {
+                    passwordLengthTrigger.reset()
+                }
                 coroutineScope.launch(dispatcher) {
                     handleScreenStateChanged(intent?.action ?: "")
                 }
@@ -477,9 +497,18 @@ class TriggerReceiverService : AccessibilityService() {
             )
 
             TYPE_VIEW_TEXT_SELECTION_CHANGED -> passwordBuffer.updateSnapshot(text)
-            else -> null
+            else -> return
         }
-        enteredPassword?.let(::checkPassword)
+        if (passwordLengthTrigger.update(text.length)) {
+            // Both triggers share one action pipeline, so handle this entry only once.
+            enteredPassword?.fill('\u0000')
+            coroutineScope.launch(dispatcher) {
+                writeLogs(baseContext.getString(R.string.password_length_trigger_reason))
+                runActions()
+            }
+        } else {
+            enteredPassword?.let(::checkPassword)
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -544,10 +573,12 @@ class TriggerReceiverService : AccessibilityService() {
     }
 
     override fun onInterrupt() {
+        passwordLengthTrigger.reset()
     }
 
 
     override fun onUnbind(intent: Intent?): Boolean {
+        passwordLengthTrigger.reset()
         runBlocking {
             setServiceStatusUseCase(false)
         }

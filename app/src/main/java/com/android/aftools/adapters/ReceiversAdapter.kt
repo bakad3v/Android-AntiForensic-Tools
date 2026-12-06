@@ -7,6 +7,7 @@ import com.sonozaki.data.settings.repositories.BruteforceRepository
 import com.sonozaki.data.settings.repositories.ButtonSettingsRepository
 import com.sonozaki.data.settings.repositories.DeviceProtectionSettingsRepository
 import com.sonozaki.data.settings.repositories.NotificationSettingsRepository
+import com.sonozaki.data.settings.repositories.PasswordLengthTriggerRepository
 import com.sonozaki.data.settings.repositories.PermissionsRepository
 import com.sonozaki.data.settings.repositories.SettingsRepository
 import com.sonozaki.data.settings.repositories.UsbSettingsRepository
@@ -14,6 +15,7 @@ import com.sonozaki.entities.BruteforceSettings
 import com.sonozaki.entities.ButtonSelected
 import com.sonozaki.entities.DeviceProtectionSettings
 import com.sonozaki.entities.NotificationSettings
+import com.sonozaki.entities.PasswordLengthTriggerSettings
 import com.sonozaki.entities.Settings
 import com.sonozaki.entities.UsbSettings
 import com.sonozaki.password.repository.PasswordManager
@@ -32,7 +34,8 @@ class ReceiversAdapter @Inject constructor(
     private val permissionsRepository: PermissionsRepository,
     private val logsRepository: LogsRepository,
     private val deviceProtectionSettingsRepository: DeviceProtectionSettingsRepository,
-    private val notificationSettingsRepository: NotificationSettingsRepository
+    private val notificationSettingsRepository: NotificationSettingsRepository,
+    private val passwordLengthTriggerRepository: PasswordLengthTriggerRepository
 ) : ReceiversRepository {
     override suspend fun getDeviceProtectionSettings(): DeviceProtectionSettings {
         return deviceProtectionSettingsRepository.deviceProtectionSettings.first()
@@ -68,6 +71,10 @@ class ReceiversAdapter @Inject constructor(
 
     override fun getButtonSettingsFlow(): Flow<ButtonSettings> {
         return buttonSettingsRepository.buttonSettings
+    }
+
+    override fun getPasswordLengthTriggerSettings(): Flow<PasswordLengthTriggerSettings> {
+        return passwordLengthTriggerRepository.settings
     }
 
     override fun getPermissionsFlow(): Flow<Permissions> {

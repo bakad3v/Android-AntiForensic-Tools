@@ -14,6 +14,7 @@ import com.sonozaki.encrypteddatastore.BaseSerializer
 import com.sonozaki.entities.BruteforceSettings
 import com.sonozaki.entities.DeviceProtectionSettings
 import com.sonozaki.entities.LogsData
+import com.sonozaki.entities.PasswordLengthTriggerSettings
 import com.sonozaki.entities.Permissions
 import com.sonozaki.entities.Settings
 import com.sonozaki.entities.UsbSettings
@@ -53,6 +54,11 @@ class SerializersModule {
     fun bindButtonBaseSerializer(@Named(IO_DISPATCHER) ioDispatcher: CoroutineDispatcher) =
         BaseSerializer<ButtonSettings>(ioDispatcher, ButtonSettings.serializer(),
             ButtonSettings())
+
+    @Provides
+    @Singleton
+    fun providePasswordLengthTriggerSerializer(@Named(IO_DISPATCHER) ioDispatcher: CoroutineDispatcher) =
+        BaseSerializer(ioDispatcher, PasswordLengthTriggerSettings.serializer(), PasswordLengthTriggerSettings())
 
     @Provides
     @Singleton
