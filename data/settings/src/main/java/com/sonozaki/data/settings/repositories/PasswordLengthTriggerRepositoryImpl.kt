@@ -21,15 +21,20 @@ class PasswordLengthTriggerRepositoryImpl @Inject constructor(
 
     override val settings = context.passwordLengthTriggerDataStore.data
 
-    override suspend fun setLength(length: Int) {
-        require(length > 0) { "Password length must be positive" }
-        context.passwordLengthTriggerDataStore.updateData { it.copy(length = length) }
+    override suspend fun setLength(length: Int, enableTrigger: Boolean) {
+        require(length in PasswordLengthTriggerSettings.LENGTH_RANGE) {
+            "Password length must be in ${PasswordLengthTriggerSettings.LENGTH_RANGE}"
+        }
+        context.passwordLengthTriggerDataStore.updateData {
+            // Saving from the enable dialog must commit the length and switch state together.
+            it.copy(length = length, enabled = enableTrigger || it.enabled)
+        }
     }
 
     override suspend fun setEnabled(enabled: Boolean) {
         context.passwordLengthTriggerDataStore.updateData {
             // Validate and enable in the same update so both fields come from one configuration.
-            check(!enabled || (it.length ?: 0) > 0) { "Set a password length before enabling the trigger" }
+            check(!enabled || it.length != null) { "Set a password length before enabling the trigger" }
             it.copy(enabled = enabled)
         }
     }

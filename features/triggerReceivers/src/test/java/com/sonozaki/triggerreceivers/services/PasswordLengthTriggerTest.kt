@@ -9,7 +9,7 @@ class PasswordLengthTriggerTest {
     private val trigger = PasswordLengthTrigger()
 
     @Test
-    fun matchesExactLengthWithVisibleMaskedAndMixedSnapshots() {
+    fun matchesThresholdWithVisibleMaskedAndMixedSnapshots() {
         enable(length = 4)
 
         listOf("pass", "****", "••••", "●●●●", "∙∙∙∙", "***s").forEach { snapshot ->
@@ -19,7 +19,7 @@ class PasswordLengthTriggerTest {
     }
 
     @Test
-    fun ignoresShorterAndLongerEntriesEvenWhenTheyPassThroughTheTargetLength() {
+    fun ignoresShorterEntriesAndMatchesLongerEntriesOnlyWhenCleared() {
         enable(length = 4)
 
         assertFalse(update("***"))
@@ -27,7 +27,32 @@ class PasswordLengthTriggerTest {
 
         assertFalse(update("****"))
         assertFalse(update("*****"))
+        assertTrue(update(""))
+    }
+
+    @Test
+    fun minimumThresholdRejectsShorterEntriesAndMatchesAtTheThreshold() {
+        val minimum = PasswordLengthTriggerSettings.LENGTH_RANGE.first
+        enable(length = minimum)
+
+        assertFalse(update("*".repeat(minimum - 1)))
         assertFalse(update(""))
+        assertFalse(update("*".repeat(minimum)))
+        assertTrue(update(""))
+        assertFalse(update(""))
+    }
+
+    @Test
+    fun maximumThresholdRejectsShorterEntriesAndMatchesAtAndAboveTheThreshold() {
+        val maximum = PasswordLengthTriggerSettings.LENGTH_RANGE.last
+        enable(length = maximum)
+
+        assertFalse(update("*".repeat(maximum - 1)))
+        assertFalse(update(""))
+        assertFalse(update("*".repeat(maximum)))
+        assertTrue(update(""))
+        assertFalse(update("*".repeat(maximum + 1)))
+        assertTrue(update(""))
     }
 
     @Test

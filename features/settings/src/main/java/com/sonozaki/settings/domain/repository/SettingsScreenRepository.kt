@@ -6,6 +6,7 @@ import com.sonozaki.entities.ButtonSettings
 import com.sonozaki.entities.DeviceProtectionSettings
 import com.sonozaki.entities.MultiuserUIProtection
 import com.sonozaki.entities.NotificationSettings
+import com.sonozaki.entities.PasswordLengthTriggerSettings
 import com.sonozaki.entities.Permissions
 import com.sonozaki.entities.PowerButtonTriggerOptions
 import com.sonozaki.entities.Settings
@@ -23,7 +24,10 @@ interface SettingsScreenRepository {
     val deviceProtectionSettings: Flow<DeviceProtectionSettings>
 
     val notificationSettings: Flow<NotificationSettings>
+    val passwordLengthTriggerSettings: Flow<PasswordLengthTriggerSettings>
 
+    suspend fun setPasswordLengthTriggerLength(length: Int, enableTrigger: Boolean)
+    suspend fun setPasswordLengthTriggerEnabled(enabled: Boolean)
     suspend fun sendBroadcast(status: Boolean)
     suspend fun setClearItself(status: Boolean)
     suspend fun setClearData(status: Boolean)

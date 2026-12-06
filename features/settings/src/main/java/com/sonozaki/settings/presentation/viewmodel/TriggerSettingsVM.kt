@@ -5,10 +5,12 @@ import com.sonozaki.dialogs.DialogActions
 import com.sonozaki.entities.BruteforceDetectingMethod
 import com.sonozaki.entities.BruteforceSettings
 import com.sonozaki.entities.ButtonSettings
+import com.sonozaki.entities.PasswordLengthTriggerSettings
 import com.sonozaki.entities.PowerButtonTriggerOptions
 import com.sonozaki.entities.UsbSettings
 import com.sonozaki.entities.VolumeButtonTriggerOptions
 import com.sonozaki.settings.R
+import com.sonozaki.settings.domain.repository.SettingsScreenRepository
 import com.sonozaki.settings.domain.usecases.bruteforce.GetBruteforceSettingsUseCase
 import com.sonozaki.settings.domain.usecases.bruteforce.SetBruteForceLimitUseCase
 import com.sonozaki.settings.domain.usecases.bruteforce.SetBruteForceStatusUseCase
@@ -32,8 +34,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.IOException
 import javax.inject.Inject
 
 @HiltViewModel
@@ -51,6 +55,7 @@ class TriggerSettingsVM @Inject constructor(
     private val setClicksNumberVolumeUseCase: SetClicksNumberVolumeUseCase,
     private val getPermissionsUseCase: GetPermissionsUseCase,
     private val enableDisplayPasswordUseCase: EnableDisplayPasswordUseCase,
+    private val settingsRepository: SettingsScreenRepository,
     getUSBSettingsUseCase: GetUsbSettingsUseCase,
     getButtonSettingsUseCase: GetButtonSettingsUseCase,
     getBruteforceSettingsUseCase: GetBruteforceSettingsUseCase,
@@ -75,6 +80,48 @@ class TriggerSettingsVM @Inject constructor(
         SharingStarted.WhileSubscribed(0, 0),
         UsbSettings.DO_NOTHING
     )
+
+    val passwordLengthTriggerState = settingsRepository.passwordLengthTriggerSettings.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(0, 0),
+        PasswordLengthTriggerSettings()
+    )
+
+    private val requestPasswordLength = Channel<Unit>(Channel.CONFLATED)
+    val passwordLengthRequired = requestPasswordLength.receiveAsFlow()
+
+    fun setPasswordLengthTriggerLength(length: Int, enableTrigger: Boolean = false) {
+        updatePasswordLengthTrigger {
+            val enableOnSave = enableTrigger && settingsRepository.settings.first().serviceWorking
+            settingsRepository.setPasswordLengthTriggerLength(length, enableOnSave)
+        }
+    }
+
+    fun setPasswordLengthTriggerEnabled(enabled: Boolean) {
+        updatePasswordLengthTrigger {
+            if (enabled) {
+                if (!settingsRepository.settings.first().serviceWorking) return@updatePasswordLengthTrigger
+                if (settingsRepository.passwordLengthTriggerSettings.first().length == null) {
+                    requestPasswordLength.send(Unit)
+                    return@updatePasswordLengthTrigger
+                }
+            }
+            settingsRepository.setPasswordLengthTriggerEnabled(enabled)
+        }
+    }
+
+    private fun updatePasswordLengthTrigger(update: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                update()
+            } catch (_: IOException) {
+                showInfoDialogSuspend(
+                    UIText.StringResource(R.string.password_length_trigger),
+                    UIText.StringResource(R.string.password_length_trigger_save_failed)
+                )
+            }
+        }
+    }
 
     fun setTriggerOnVolumeButton(state: VolumeButtonTriggerOptions) {
         viewModelScope.launch {

@@ -5,23 +5,22 @@ import javax.inject.Inject
 
 /** Evaluates password field snapshots using only their length. */
 class PasswordLengthTrigger @Inject constructor() {
-    private var targetLength: Int? = null
+    private var minimumLength: Int? = null
     private var previousLength = 0
 
     fun configure(settings: PasswordLengthTriggerSettings) {
-        val newTargetLength = settings.length.takeIf { settings.enabled }
-        if (newTargetLength != targetLength) {
+        val newMinimumLength = settings.length.takeIf { settings.enabled }
+        if (newMinimumLength != minimumLength) {
             reset()
-            targetLength = newTargetLength
+            minimumLength = newMinimumLength
         }
     }
 
     fun update(length: Int): Boolean {
-        if (targetLength == null) return false
+        val minimumLength = minimumLength ?: return false
 
-        // Like LockScreenPasswordBuffer, use a cleared field as the end of the entry. Checking
-        // while typing would also match passwords that only pass through the configured length.
-        val matched = length == 0 && previousLength > 0 && previousLength == targetLength
+        // Check the final length so edits made before the field clears count toward the result.
+        val matched = length == 0 && previousLength >= minimumLength
         previousLength = length
         return matched
     }

@@ -10,6 +10,7 @@ import android.widget.CompoundButton
 import android.widget.PopupMenu
 import androidx.core.text.HtmlCompat
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import com.sonozaki.dialogs.InputDigitDialog
 import com.sonozaki.entities.BruteforceDetectingMethod
 import com.sonozaki.entities.PowerButtonTriggerOptions
@@ -110,12 +111,60 @@ class TriggerSettingsFragment: AbstractSettingsFragment() {
         viewModel.showRunOnDuressPasswordDialog()
     }
 
+    private val passwordLengthSwitchListener = object : CompoundButton.OnCheckedChangeListener {
+        override fun onCheckedChanged(button: CompoundButton, checked: Boolean) {
+            // Keep showing the persisted state while the editor is open or a write is pending.
+            binding.passwordLengthTriggerSwitch.setCheckedProgrammatically(
+                viewModel.passwordLengthTriggerState.value.enabled,
+                this
+            )
+            viewModel.setPasswordLengthTriggerEnabled(checked)
+        }
+    }
+
     private fun setupButtonsAndSwitches() {
+        setupPasswordLengthTrigger()
         listenSettings()
         listenButtonSettings()
         listenBruteforceProtectionSettings()
         listenUsbSettings()
         setupClickableElements()
+    }
+
+    private fun setupPasswordLengthTrigger() {
+        binding.passwordLengthTriggerSwitch.setSwitchEnabled(false)
+        binding.passwordLengthTriggerLength.setOnClickListener {
+            openPasswordLengthEditor(enableOnSave = false)
+        }
+        viewLifecycleOwner.launchLifecycleAwareCoroutine {
+            viewModel.passwordLengthRequired.collect {
+                openPasswordLengthEditor(enableOnSave = true)
+            }
+        }
+        PasswordLengthEditorFragment.listenForResult(parentFragmentManager, viewLifecycleOwner) { length, enableOnSave ->
+            viewModel.setPasswordLengthTriggerLength(length, enableOnSave)
+        }
+        viewLifecycleOwner.launchLifecycleAwareCoroutine {
+            viewModel.passwordLengthTriggerState.collect { settings ->
+                with(binding) {
+                    passwordLengthTriggerLength.setDigit(settings.length?.toString().orEmpty())
+                    passwordLengthTriggerSwitch.setCheckedProgrammatically(settings.enabled, passwordLengthSwitchListener)
+                }
+            }
+        }
+    }
+
+    private fun openPasswordLengthEditor(enableOnSave: Boolean) {
+        val controller = findNavController()
+        if (controller.currentDestination?.id == R.id.triggerSettingsFragment) {
+            controller.navigate(
+                R.id.action_triggerSettingsFragment_to_passwordLengthEditorFragment,
+                PasswordLengthEditorFragment.arguments(
+                    viewModel.passwordLengthTriggerState.value.length,
+                    enableOnSave
+                )
+            )
+        }
     }
 
     private fun setupClickableElements() {
@@ -179,6 +228,7 @@ class TriggerSettingsFragment: AbstractSettingsFragment() {
             viewModel.settingsState.collect {
                 with(binding) {
                     runOnPasswordItem.setSwitchEnabled(it.serviceWorking)
+                    passwordLengthTriggerSwitch.setSwitchEnabled(it.serviceWorking)
                     powerButtonItem.isClickable = it.serviceWorking
                     volumeButtonItem.isClickable = it.serviceWorking
                     runOnPasswordItem.setCheckedProgrammatically(

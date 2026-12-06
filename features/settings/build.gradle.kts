@@ -47,6 +47,7 @@ dependencies {
     implementation(project(":core:entities"))
     implementation(libs.navigation.fragment.ktx)
     implementation(project(":core:dialogs"))
+    implementation(project(":core:validators"))
     implementation(project(":superuser"))
     implementation(project(":core:utils"))
     implementation(project(":core:activityState"))

@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 interface PasswordLengthTriggerRepository {
     val settings: Flow<PasswordLengthTriggerSettings>
 
-    suspend fun setLength(length: Int)
+    suspend fun setLength(length: Int, enableTrigger: Boolean = false)
 
     suspend fun setEnabled(enabled: Boolean)
 }

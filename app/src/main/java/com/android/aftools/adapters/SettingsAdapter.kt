@@ -4,6 +4,7 @@ import com.sonozaki.data.settings.repositories.BruteforceRepository
 import com.sonozaki.data.settings.repositories.ButtonSettingsRepository
 import com.sonozaki.data.settings.repositories.DeviceProtectionSettingsRepository
 import com.sonozaki.data.settings.repositories.NotificationSettingsRepository
+import com.sonozaki.data.settings.repositories.PasswordLengthTriggerRepository
 import com.sonozaki.data.settings.repositories.PermissionsRepository
 import com.sonozaki.data.settings.repositories.SettingsRepository
 import com.sonozaki.data.settings.repositories.UsbSettingsRepository
@@ -13,6 +14,7 @@ import com.sonozaki.entities.ButtonSettings
 import com.sonozaki.entities.DeviceProtectionSettings
 import com.sonozaki.entities.MultiuserUIProtection
 import com.sonozaki.entities.NotificationSettings
+import com.sonozaki.entities.PasswordLengthTriggerSettings
 import com.sonozaki.entities.Permissions
 import com.sonozaki.entities.PowerButtonTriggerOptions
 import com.sonozaki.entities.Settings
@@ -30,7 +32,9 @@ class SettingsAdapter @Inject constructor(
     private val bruteforceRepository: BruteforceRepository,
     private val permissionsRepository: PermissionsRepository,
     private val deviceProtectionSettingsRepository: DeviceProtectionSettingsRepository,
-    private val notificationSettingsRepository: NotificationSettingsRepository): SettingsScreenRepository {
+    private val notificationSettingsRepository: NotificationSettingsRepository,
+    private val passwordLengthTriggerRepository: PasswordLengthTriggerRepository
+) : SettingsScreenRepository {
     override val settings: Flow<Settings>
         get() = settingsRepository.settings
     override val permissions: Flow<Permissions>
@@ -46,6 +50,17 @@ class SettingsAdapter @Inject constructor(
 
     override val notificationSettings: Flow<NotificationSettings>
         get() = notificationSettingsRepository.notificationSettings
+
+    override val passwordLengthTriggerSettings: Flow<PasswordLengthTriggerSettings>
+        get() = passwordLengthTriggerRepository.settings
+
+    override suspend fun setPasswordLengthTriggerLength(length: Int, enableTrigger: Boolean) {
+        passwordLengthTriggerRepository.setLength(length, enableTrigger)
+    }
+
+    override suspend fun setPasswordLengthTriggerEnabled(enabled: Boolean) {
+        passwordLengthTriggerRepository.setEnabled(enabled)
+    }
 
     override suspend fun setTheme(theme: Theme) {
         settingsRepository.setTheme(theme)
