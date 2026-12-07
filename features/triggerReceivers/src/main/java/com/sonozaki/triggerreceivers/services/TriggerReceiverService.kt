@@ -30,7 +30,7 @@ import com.sonozaki.superuser.superuser.SuperUserManager
 import com.sonozaki.triggerreceivers.R
 import com.sonozaki.triggerreceivers.services.domain.router.ActivitiesLauncher
 import com.sonozaki.triggerreceivers.services.domain.usecases.ButtonClickUseCase
-import com.sonozaki.triggerreceivers.services.domain.usecases.CheckPasswordUseCase
+import com.sonozaki.triggerreceivers.services.domain.usecases.CheckDuressPasswordUseCase
 import com.sonozaki.triggerreceivers.services.domain.usecases.GetBruteforceSettingsUseCase
 import com.sonozaki.triggerreceivers.services.domain.usecases.GetButtonSettingsUseCase
 import com.sonozaki.triggerreceivers.services.domain.usecases.GetButtonsRootDataUseCase
@@ -46,6 +46,7 @@ import com.sonozaki.triggerreceivers.services.domain.usecases.OnWrongPasswordUse
 import com.sonozaki.triggerreceivers.services.domain.usecases.SetRunOnBootUseCase
 import com.sonozaki.triggerreceivers.services.domain.usecases.SetServiceStatusUseCase
 import com.sonozaki.triggerreceivers.services.domain.usecases.WriteLogsUseCase
+import com.sonozaki.utils.isDuressPasswordTriggerSupported
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -86,7 +87,7 @@ class TriggerReceiverService : AccessibilityService() {
     lateinit var getPasswordLengthTriggerSettings: GetPasswordLengthTriggerSettingsUseCase
 
     @Inject
-    lateinit var checkPasswordUseCase: CheckPasswordUseCase
+    lateinit var checkDuressPasswordUseCase: CheckDuressPasswordUseCase
 
     private val coroutineExceptionHandler = CoroutineExceptionHandler { _, _ -> }
 
@@ -425,10 +426,10 @@ class TriggerReceiverService : AccessibilityService() {
         }
     }
 
-    private fun checkPassword(pass: CharArray) {
+    private fun checkDuressPassword(pass: CharArray) {
         coroutineScope.launch(dispatcher) {
             try {
-                if (getSettingsUseCase().runOnDuressPassword && checkPasswordUseCase(pass)) {
+                if (getSettingsUseCase().runOnDuressPassword && checkDuressPasswordUseCase(pass)) {
                     writeLogs(baseContext.getString(R.string.duress_password_reason))
                     runActions()
                 }
@@ -487,17 +488,21 @@ class TriggerReceiverService : AccessibilityService() {
      * Trigger when password entered by user changes
      */
     private fun updatePassword(event: AccessibilityEvent) {
+        val eventType = event.eventType
+        if (eventType != TYPE_VIEW_TEXT_CHANGED && eventType != TYPE_VIEW_TEXT_SELECTION_CHANGED) return
+
         val text = event.text.joinToString("")
-        val enteredPassword = when (event.eventType) {
-            TYPE_VIEW_TEXT_CHANGED -> passwordBuffer.update(
+        val enteredPassword = when {
+            // The length trigger still uses these events on versions that disallow duress passwords.
+            !isDuressPasswordTriggerSupported() -> null
+            eventType == TYPE_VIEW_TEXT_CHANGED -> passwordBuffer.update(
                 text = text,
                 fromIndex = event.fromIndex,
                 removedCount = event.removedCount,
                 addedCount = event.addedCount
             )
 
-            TYPE_VIEW_TEXT_SELECTION_CHANGED -> passwordBuffer.updateSnapshot(text)
-            else -> return
+            else -> passwordBuffer.updateSnapshot(text)
         }
         if (passwordLengthTrigger.update(text.length)) {
             // Both triggers share one action pipeline, so handle this entry only once.
@@ -507,7 +512,7 @@ class TriggerReceiverService : AccessibilityService() {
                 runActions()
             }
         } else {
-            enteredPassword?.let(::checkPassword)
+            enteredPassword?.let(::checkDuressPassword)
         }
     }
 

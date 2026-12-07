@@ -6,11 +6,11 @@ import javax.inject.Inject
 
 class SetupTriggersAutomaticallyUseCase @Inject constructor(private val repository: SetupWizardRepository){
     suspend operator fun invoke(availableTriggers: AvailableTriggers) {
+        // The user configures and enables the duress password separately in Trigger Settings.
         when (availableTriggers) {
             is AvailableTriggers.NoTriggers -> {}
             is AvailableTriggers.VolumeButton -> {
                 repository.setTriggerOnUsb()
-                repository.setTriggerOnDuressPassword()
                 repository.setTriggerOnVolumeButtonClicks()
                 if (availableTriggers.bruteForceProtection) {
                     repository.setTriggerOnBruteforce()
@@ -18,7 +18,6 @@ class SetupTriggersAutomaticallyUseCase @Inject constructor(private val reposito
             }
             is AvailableTriggers.PowerButton -> {
                 repository.setTriggerOnUsb()
-                repository.setTriggerOnDuressPassword()
                 repository.setTriggerOnPowerButtonClicks()
                 if (availableTriggers.bruteForceProtection) {
                     repository.setTriggerOnBruteforce()

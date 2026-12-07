@@ -5,7 +5,10 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class PasswordStatus(
     val passwordHash: PasswordHash? = null,
-    val passwordSet: Boolean = false
+    val passwordSet: Boolean = false,
+    val duressPasswordHash: PasswordHash? = null,
+    // Record the migration even when there was no legacy credential to copy.
+    val duressPasswordMigrated: Boolean = false
 )
 
 @Serializable

@@ -59,10 +59,16 @@
         <action
             android:id="@+id/action_triggerSettingsFragment_to_passwordLengthEditorFragment"
             app:destination="@id/passwordLengthEditorFragment" />
+        <action
+            android:id="@+id/action_triggerSettingsFragment_to_duressPasswordEditorFragment"
+            app:destination="@id/duressPasswordEditorFragment" />
     </fragment>
     <fragment
         android:id="@+id/passwordLengthEditorFragment"
         android:name="com.sonozaki.settings.presentation.fragments.PasswordLengthEditorFragment" />
+    <fragment
+        android:id="@+id/duressPasswordEditorFragment"
+        android:name="com.sonozaki.settings.presentation.fragments.DuressPasswordEditorFragment" />
     <fragment
         android:id="@+id/UISettingsFragment"
         android:name="com.sonozaki.settings.presentation.fragments.UISettingsFragment" />

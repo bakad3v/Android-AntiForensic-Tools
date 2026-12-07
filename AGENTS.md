@@ -58,3 +58,7 @@ Follow these guidelines whenever you create or edit files in the project root or
 ## Code Style
 
 - Use named constants or enums for magic strings and numbers.
+
+## Coroutine dispatchers injection 
+
+- Inject coroutine dispatchers instead of simply using Dispatchers.IO or Dispatchers.Main

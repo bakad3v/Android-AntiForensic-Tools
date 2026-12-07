@@ -21,6 +21,7 @@ import com.sonozaki.entities.UsbSettings
 import com.sonozaki.entities.VolumeButtonTriggerOptions
 import com.sonozaki.superuser.superuser.SuperUserException
 import com.sonozaki.superuser.superuser.SuperUserManager
+import com.sonozaki.utils.isDuressPasswordTriggerSupported
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import java.util.EnumMap
@@ -352,12 +353,12 @@ class GetWizardStateUseCase @Inject constructor(
             }
         }
 
-    private fun getPasswordState(settings: Settings): SettingsElementState =
-        if (settings.runOnDuressPassword) {
-            SettingsElementState.OK
-        } else {
-            SettingsElementState.REQUIRED
-        }
+    private fun getPasswordState(settings: Settings): SettingsElementState = when {
+        // The wizard should not require a trigger that the device cannot enable.
+        !isDuressPasswordTriggerSupported() -> SettingsElementState.NOT_NEEDED
+        settings.runOnDuressPassword -> SettingsElementState.OK
+        else -> SettingsElementState.REQUIRED
+    }
 
     private fun getUsbTriggerState(usbSettings: UsbSettings): SettingsElementState = when (usbSettings) {
         UsbSettings.RUN_ON_CONNECTION -> SettingsElementState.OK

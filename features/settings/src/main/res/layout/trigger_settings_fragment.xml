@@ -7,27 +7,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
-        <com.sonozaki.settings.presentation.views.SettingsItemSwitchView
-            android:id="@+id/run_on_password_item"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:mainText="@string/run_on_password"
-            app:requirementsText="@string/accessibility_service_required">
-        </com.sonozaki.settings.presentation.views.SettingsItemSwitchView>
-
-        <com.sonozaki.settings.presentation.views.SettingsItemMenuView
-            android:id="@+id/usb_menu"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:mainText="@string/when_usb_connected"
-            app:requirementsText="@string/accessibility_service_required">
-
-        </com.sonozaki.settings.presentation.views.SettingsItemMenuView>
-
-        <com.google.android.material.divider.MaterialDivider
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
         <com.google.android.material.textview.MaterialTextView
             style="?attr/textAppearanceSubtitle1"
             android:layout_width="wrap_content"
@@ -50,6 +29,65 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:settingsItemText="@string/password_length_trigger_length" />
+
+        <com.google.android.material.divider.MaterialDivider
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <com.google.android.material.textview.MaterialTextView
+            style="?attr/textAppearanceSubtitle1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/margin_normal"
+            android:paddingTop="@dimen/margin_normal"
+            android:paddingEnd="@dimen/margin_normal"
+            android:text="@string/usb_trigger"
+            android:textStyle="bold" />
+
+        <com.sonozaki.settings.presentation.views.SettingsItemMenuView
+            android:id="@+id/usb_menu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:mainText="@string/when_usb_connected"
+            app:requirementsText="@string/accessibility_service_required">
+
+        </com.sonozaki.settings.presentation.views.SettingsItemMenuView>
+
+        <com.google.android.material.divider.MaterialDivider
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <com.google.android.material.textview.MaterialTextView
+            style="?attr/textAppearanceSubtitle1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/margin_normal"
+            android:paddingTop="@dimen/margin_normal"
+            android:paddingEnd="@dimen/margin_normal"
+            android:text="@string/duress_password_trigger"
+            android:textStyle="bold" />
+
+        <com.google.android.material.textview.MaterialTextView
+            style="?attr/textAppearanceBodyMedium"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margin_normal"
+            android:layout_marginVertical="@dimen/margin_small"
+            android:text="@string/duress_password_trigger_recommendation"
+            android:textStyle="bold" />
+
+        <com.sonozaki.settings.presentation.views.SettingsItemSwitchView
+            android:id="@+id/run_on_password_item"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:mainText="@string/run_on_password"
+            app:requirementsText="@string/duress_password_trigger_requirements" />
+
+        <com.sonozaki.settings.presentation.views.SettingsItemView
+            android:id="@+id/edit_duress_password"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:itemText="@string/set_duress_password" />
 
         <com.google.android.material.divider.MaterialDivider
             android:layout_width="match_parent"

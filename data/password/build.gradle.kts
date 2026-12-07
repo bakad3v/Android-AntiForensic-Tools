@@ -39,7 +39,9 @@ android {
 
 dependencies {
     implementation(project(":core:encryptedDatastore"))
+    implementation(project(":core:entities"))
     implementation(project(":core:resources"))
+    implementation(project(":data:settings"))
     implementation(libs.hilt.android)
     kapt(libs.hilt.compiler)
     implementation(libs.core.ktx)

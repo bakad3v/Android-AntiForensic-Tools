@@ -35,7 +35,12 @@ class PasswordHashMigration @Inject constructor(
         }
 
         val oldPasswordStatus = context.oldPasswordPreferences.data.first()
-        return migrationMapper(oldPasswordStatus)
+        val migratedPasswordStatus = migrationMapper(oldPasswordStatus)
+        // The plaintext file only contains the app password. Keep any duress state in this store.
+        return currentData.copy(
+            passwordHash = migratedPasswordStatus.passwordHash,
+            passwordSet = migratedPasswordStatus.passwordSet
+        )
     }
 
     override suspend fun cleanUp() {

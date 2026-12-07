@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.CompoundButton
 import android.widget.PopupMenu
 import androidx.core.text.HtmlCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.sonozaki.dialogs.InputDigitDialog
@@ -35,6 +36,7 @@ import com.sonozaki.settings.presentation.viewmodel.TriggerSettingsVM.Companion.
 import com.sonozaki.settings.presentation.viewmodel.TriggerSettingsVM.Companion.TRIGGER_ON_VOLUME_DOWN_DIALOG
 import com.sonozaki.settings.presentation.viewmodel.TriggerSettingsVM.Companion.TRIGGER_ON_VOLUME_UP_DIALOG
 import com.sonozaki.utils.TopLevelFunctions.launchLifecycleAwareCoroutine
+import com.sonozaki.utils.isDuressPasswordTriggerSupported
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -69,6 +71,11 @@ class TriggerSettingsFragment: AbstractSettingsFragment() {
     private fun setupHelp() {
         binding.helpDuress.setText(HtmlCompat.fromHtml(
             requireContext().getString(R.string.password_faq), HtmlCompat.FROM_HTML_MODE_LEGACY))
+        if (!isDuressPasswordTriggerSupported()) {
+            // Changing password visibility cannot enable this trigger on unsupported versions.
+            binding.helpDuress.setButtonVisible(false)
+            return
+        }
 
         viewLifecycleOwner.launchLifecycleAwareCoroutine {
             viewModel.permissionsState.collect { permissions ->
@@ -102,13 +109,19 @@ class TriggerSettingsFragment: AbstractSettingsFragment() {
         }
     }
 
-    private val switchRunOnDuressPasswordListener = CompoundButton.OnCheckedChangeListener { switch, checked ->
-        if (!checked) {
-            viewModel.setRunOnDuressPassword(false)
-            return@OnCheckedChangeListener
+    private val duressPasswordSwitchListener = object : CompoundButton.OnCheckedChangeListener {
+        override fun onCheckedChanged(button: CompoundButton, checked: Boolean) {
+            // A prompt or an unfinished save leaves the displayed switch at its current setting.
+            binding.runOnPasswordItem.setCheckedProgrammatically(
+                viewModel.duressPasswordTriggerEnabled.value,
+                this
+            )
+            if (checked) {
+                viewModel.requestDuressPasswordTriggerEnable()
+            } else {
+                viewModel.setRunOnDuressPassword(false)
+            }
         }
-        switch.isChecked = false
-        viewModel.showRunOnDuressPasswordDialog()
     }
 
     private val passwordLengthSwitchListener = object : CompoundButton.OnCheckedChangeListener {
@@ -123,12 +136,40 @@ class TriggerSettingsFragment: AbstractSettingsFragment() {
     }
 
     private fun setupButtonsAndSwitches() {
+        setupDuressPasswordTrigger()
         setupPasswordLengthTrigger()
         listenSettings()
         listenButtonSettings()
         listenBruteforceProtectionSettings()
         listenUsbSettings()
         setupClickableElements()
+    }
+
+    private fun setupDuressPasswordTrigger() {
+        binding.runOnPasswordItem.setSwitchEnabled(false)
+        binding.editDuressPassword.isVisible = isDuressPasswordTriggerSupported()
+        binding.editDuressPassword.setOnClickListener { openDuressPasswordEditor(enableOnSave = false) }
+        viewLifecycleOwner.launchLifecycleAwareCoroutine {
+            viewModel.duressPasswordRequired.collect {
+                openDuressPasswordEditor(enableOnSave = true)
+            }
+        }
+        viewLifecycleOwner.launchLifecycleAwareCoroutine {
+            viewModel.duressPasswordTriggerEnabled.collect { enabled ->
+                binding.runOnPasswordItem.setCheckedProgrammatically(enabled, duressPasswordSwitchListener)
+            }
+        }
+    }
+
+    private fun openDuressPasswordEditor(enableOnSave: Boolean) {
+        if (!isDuressPasswordTriggerSupported()) return
+        val controller = findNavController()
+        if (controller.currentDestination?.id == R.id.triggerSettingsFragment) {
+            controller.navigate(
+                R.id.action_triggerSettingsFragment_to_duressPasswordEditorFragment,
+                DuressPasswordEditorFragment.arguments(enableOnSave)
+            )
+        }
     }
 
     private fun setupPasswordLengthTrigger() {
@@ -227,14 +268,10 @@ class TriggerSettingsFragment: AbstractSettingsFragment() {
         viewLifecycleOwner.launchLifecycleAwareCoroutine {
             viewModel.settingsState.collect {
                 with(binding) {
-                    runOnPasswordItem.setSwitchEnabled(it.serviceWorking)
+                    runOnPasswordItem.setSwitchEnabled(it.serviceWorking && isDuressPasswordTriggerSupported())
                     passwordLengthTriggerSwitch.setSwitchEnabled(it.serviceWorking)
                     powerButtonItem.isClickable = it.serviceWorking
                     volumeButtonItem.isClickable = it.serviceWorking
-                    runOnPasswordItem.setCheckedProgrammatically(
-                        it.runOnDuressPassword,
-                        switchRunOnDuressPasswordListener
-                    )
                     usbMenu.isClickable = it.serviceWorking
                 }
             }

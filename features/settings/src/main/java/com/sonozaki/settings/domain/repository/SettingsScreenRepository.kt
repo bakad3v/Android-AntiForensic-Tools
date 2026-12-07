@@ -25,9 +25,11 @@ interface SettingsScreenRepository {
 
     val notificationSettings: Flow<NotificationSettings>
     val passwordLengthTriggerSettings: Flow<PasswordLengthTriggerSettings>
+    val duressPasswordConfigured: Flow<Boolean>
 
     suspend fun setPasswordLengthTriggerLength(length: Int, enableTrigger: Boolean)
     suspend fun setPasswordLengthTriggerEnabled(enabled: Boolean)
+    suspend fun setDuressPassword(password: CharArray, enableTrigger: Boolean)
     suspend fun sendBroadcast(status: Boolean)
     suspend fun setClearItself(status: Boolean)
     suspend fun setClearData(status: Boolean)

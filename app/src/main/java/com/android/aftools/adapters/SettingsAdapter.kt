@@ -21,8 +21,13 @@ import com.sonozaki.entities.Settings
 import com.sonozaki.entities.Theme
 import com.sonozaki.entities.UsbSettings
 import com.sonozaki.entities.VolumeButtonTriggerOptions
+import com.sonozaki.password.repository.PasswordManager
 import com.sonozaki.settings.domain.repository.SettingsScreenRepository
+import com.sonozaki.utils.isDuressPasswordTriggerSupported
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 class SettingsAdapter @Inject constructor(
@@ -33,8 +38,12 @@ class SettingsAdapter @Inject constructor(
     private val permissionsRepository: PermissionsRepository,
     private val deviceProtectionSettingsRepository: DeviceProtectionSettingsRepository,
     private val notificationSettingsRepository: NotificationSettingsRepository,
-    private val passwordLengthTriggerRepository: PasswordLengthTriggerRepository
+    private val passwordLengthTriggerRepository: PasswordLengthTriggerRepository,
+    private val passwordManager: PasswordManager
 ) : SettingsScreenRepository {
+    // Keep switch changes ordered with saves that write the credential and setting separately.
+    private val duressSettingsMutex = Mutex()
+
     override val settings: Flow<Settings>
         get() = settingsRepository.settings
     override val permissions: Flow<Permissions>
@@ -53,6 +62,9 @@ class SettingsAdapter @Inject constructor(
 
     override val passwordLengthTriggerSettings: Flow<PasswordLengthTriggerSettings>
         get() = passwordLengthTriggerRepository.settings
+
+    override val duressPasswordConfigured: Flow<Boolean>
+        get() = passwordManager.duressPasswordStatus
 
     override suspend fun setPasswordLengthTriggerLength(length: Int, enableTrigger: Boolean) {
         passwordLengthTriggerRepository.setLength(length, enableTrigger)
@@ -135,7 +147,29 @@ class SettingsAdapter @Inject constructor(
     }
 
     override suspend fun setRunOnDuressPassword(status: Boolean) {
-       settingsRepository.setRunOnDuressPassword(status)
+        duressSettingsMutex.withLock {
+            if (!status || (isDuressPasswordTriggerSupported() && duressPasswordConfigured.first())) {
+                settingsRepository.setRunOnDuressPassword(status)
+            }
+        }
+    }
+
+    override suspend fun setDuressPassword(password: CharArray, enableTrigger: Boolean) {
+        try {
+            duressSettingsMutex.withLock {
+                // An upgrade with no app password to copy can leave a stale enabled flag.
+                // Keep the first credential save from activating that flag.
+                if (!duressPasswordConfigured.first()) {
+                    settingsRepository.setRunOnDuressPassword(false)
+                }
+                passwordManager.setDuressPassword(password)
+                if (enableTrigger && isDuressPasswordTriggerSupported()) {
+                    settingsRepository.setRunOnDuressPassword(true)
+                }
+            }
+        } finally {
+            password.fill('\u0000')
+        }
     }
 
     override suspend fun updateLatency(latency: Int) {

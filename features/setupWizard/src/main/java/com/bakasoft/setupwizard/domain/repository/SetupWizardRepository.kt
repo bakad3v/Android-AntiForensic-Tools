@@ -31,7 +31,6 @@ interface SetupWizardRepository {
     suspend fun setAdminBruteforceWarningDisabled(disabled: Boolean)
 
     suspend fun setTriggerOnUsb()
-    suspend fun setTriggerOnDuressPassword()
     suspend fun setTriggerOnVolumeButtonClicks()
     suspend fun setTriggerOnPowerButtonClicks()
     suspend fun setTriggerOnBruteforce()

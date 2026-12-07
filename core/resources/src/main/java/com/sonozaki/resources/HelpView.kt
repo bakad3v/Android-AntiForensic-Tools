@@ -50,9 +50,9 @@ class HelpView @JvmOverloads constructor(
             if (title != null) setTitle(title)
             if (text != null) setText(text)
             if (buttonText != null) setButtonText(buttonText)
+            setButtonVisible(showButton)
 
             with(binding) {
-                helpButtonView.isVisible = showButton
                 if (titleTa != 0) helpTitle.setTextAppearance(titleTa)
                 if (bodyTa != 0) helpBody.setTextAppearance(bodyTa)
 
@@ -81,6 +81,11 @@ class HelpView @JvmOverloads constructor(
 
     fun setButtonOnClickListener(listener: OnClickListener) {
         binding.helpButton.setOnClickListener(listener)
+    }
+
+    // Hide the action independently of the help text when the action is unavailable.
+    fun setButtonVisible(visible: Boolean) {
+        binding.helpButtonView.isVisible = visible
     }
 
     fun setButtonText(text: CharSequence) {

@@ -30,9 +30,12 @@ import com.sonozaki.settings.domain.usecases.usb.GetUsbSettingsUseCase
 import com.sonozaki.settings.domain.usecases.usb.SetUsbSettingsUseCase
 import com.sonozaki.superuser.superuser.SuperUserException
 import com.sonozaki.utils.UIText
+import com.sonozaki.utils.isDuressPasswordTriggerSupported
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
+
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -89,6 +92,17 @@ class TriggerSettingsVM @Inject constructor(
 
     private val requestPasswordLength = Channel<Unit>(Channel.CONFLATED)
     val passwordLengthRequired = requestPasswordLength.receiveAsFlow()
+
+    // A saved setting is active only on a supported version and with a stored credential.
+    val duressPasswordTriggerEnabled = combine(
+        settingsState,
+        settingsRepository.duressPasswordConfigured
+    ) { settings, configured ->
+        isDuressPasswordTriggerSupported() && settings.runOnDuressPassword && configured
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(0, 0), false)
+
+    private val requestDuressPassword = Channel<Unit>(Channel.CONFLATED)
+    val duressPasswordRequired = requestDuressPassword.receiveAsFlow()
 
     fun setPasswordLengthTriggerLength(length: Int, enableTrigger: Boolean = false) {
         updatePasswordLengthTrigger {
@@ -261,12 +275,22 @@ class TriggerSettingsVM @Inject constructor(
         )
     }
 
-    fun showRunOnDuressPasswordDialog() {
-        showQuestionDialog(
-            title = UIText.StringResource(R.string.run_on_password),
-            message = UIText.StringResource(R.string.run_on_password_long),
-            RUN_ON_PASSWORD_DIALOG
-        )
+    fun requestDuressPasswordTriggerEnable() {
+        updateDuressPasswordTrigger {
+            if (!isDuressPasswordTriggerSupported() || !settingsRepository.settings.first().serviceWorking) {
+                return@updateDuressPasswordTrigger
+            }
+            // The editor explains the consequences when setting a password for the first time.
+            if (!settingsRepository.duressPasswordConfigured.first()) {
+                requestDuressPassword.send(Unit)
+            } else {
+                showQuestionDialogSuspend(
+                    title = UIText.StringResource(R.string.run_on_password),
+                    message = UIText.StringResource(R.string.run_on_password_long),
+                    requestKey = RUN_ON_PASSWORD_DIALOG
+                )
+            }
+        }
     }
 
     fun showSetTriggerOnButtonSuperuserDialog() {
@@ -319,8 +343,24 @@ class TriggerSettingsVM @Inject constructor(
     }
 
     fun setRunOnDuressPassword(status: Boolean) {
-        viewModelScope.launch {
+        updateDuressPasswordTrigger {
+            if (status && !settingsRepository.settings.first().serviceWorking) {
+                return@updateDuressPasswordTrigger
+            }
             setRunOnDuressUseCase(status)
+        }
+    }
+
+    private fun updateDuressPasswordTrigger(update: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                update()
+            } catch (_: IOException) {
+                showInfoDialogSuspend(
+                    UIText.StringResource(R.string.duress_password_trigger),
+                    UIText.StringResource(R.string.duress_password_trigger_update_failed)
+                )
+            }
         }
     }
 

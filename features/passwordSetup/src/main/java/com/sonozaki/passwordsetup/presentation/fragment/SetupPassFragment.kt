@@ -1,7 +1,6 @@
 package com.sonozaki.passwordsetup.presentation.fragment
 
 import android.os.Bundle
-import android.text.Html
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -53,10 +52,6 @@ class SetupPassFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.passwordHint.text = Html.fromHtml(
-            requireContext().getString(R.string.duress_password),
-            Html.FROM_HTML_MODE_LEGACY
-        )
         binding.password.imeOptions = IME_FLAG_NO_PERSONALIZED_LEARNING + IME_ACTION_SEND
         setupActivityAndText()
         observePasswordEntered()
@@ -150,17 +145,11 @@ class SetupPassFragment : Fragment() {
                 passwordStrength.text = requireContext().getString(R.string.empty_password)
                 timeToCrackOffline.text =
                     requireContext().getString(R.string.crack_time_undefined)
-                timeToCrackOnline.text =
-                    requireContext().getString(R.string.crack_time_undefined)
                 return
             }
             val strengthText = requireContext().getString(passwordStrengthData.strength.commentary)
             passwordStrength.text =
                 requireContext().getString(R.string.password_strength, strengthText)
-            timeToCrackOnline.text = requireContext().getString(
-                R.string.crack_time_online,
-                passwordStrengthData.timeToCrackOnline
-            )
             timeToCrackOffline.text = requireContext().getString(
                 R.string.crack_time_offline,
                 passwordStrengthData.timeToCrackOffline

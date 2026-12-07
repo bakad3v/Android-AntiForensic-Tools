@@ -1,5 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="run_on_password">输入胁迫密码时执行操作</string>
+    <string name="run_on_password_long">在设备锁屏界面输入胁迫密码会启动已配置的数据清除操作。无障碍服务必须正在运行。</string>
+    <string name="duress_password_trigger">胁迫密码触发器</string>
+    <string name="duress_password_trigger_recommendation">相比胁迫密码触发器，更推荐使用密码长度触发器。</string>
+    <string name="duress_password_trigger_requirements">需要无障碍服务及 Android 16 或更早版本</string>
+    <string name="set_duress_password">设置胁迫密码</string>
+    <string name="duress_password_label">胁迫密码</string>
+    <string name="duress_password_save">保存密码</string>
+    <string name="duress_password_save_and_enable">保存并启用</string>
+    <string name="duress_password_required">请输入 %1$d 至 %2$d 个字符，其中至少有一个非空白字符。</string>
+    <string name="duress_password_save_failed">无法保存胁迫密码。请重试。</string>
+    <string name="duress_password_trigger_update_failed">无法更新胁迫密码触发器。</string>
+    <string name="duress_password_trigger_description"><![CDATA[
+        <p>启用此触发器后，在设备锁屏界面输入胁迫密码会启动已配置的数据清除操作。无障碍服务必须正在运行。</p>
+        <p>请选择密码作为设备锁屏方式。此功能不支持 PIN 码。</p>
+        <p>请设置一个与常用锁屏密码不同的高强度胁迫密码，以免意外清除数据。</p>
+        <p>Android 锁屏密码通常为 4 到 16 个 ASCII 字符。请确认您的设备支持哪些字符和密码长度。</p>
+    ]]></string>
     <string name="empty_response">空响应</string>
     <string name="connection_error">链接错误</string>
     <string name="unknown_error">未知错误：%1$s</string>

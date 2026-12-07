@@ -4,7 +4,10 @@ import android.content.Context
 import com.sonozaki.bedatastore.datastore.encryptedDataStore
 import com.sonozaki.encrypteddatastore.BaseSerializer
 import com.sonozaki.encrypteddatastore.encryption.EncryptionAlias
+import com.sonozaki.entities.isValidDuressPassword
+import com.sonozaki.password.dataMigration.DuressPasswordMigration
 import com.sonozaki.password.dataMigration.PasswordHashMigration
+import com.sonozaki.password.entities.PasswordHash
 import com.sonozaki.password.entities.PasswordStatus
 import com.sonozaki.password.security.PasswordHasher
 import com.sonozaki.resources.DEFAULT_DISPATCHER
@@ -21,6 +24,7 @@ class PasswordManagerImpl @Inject constructor(
   @ApplicationContext private val context: Context,
   passwordStatusSerializer: BaseSerializer<PasswordStatus>,
   passwordHashMigration: PasswordHashMigration,
+  duressPasswordMigration: DuressPasswordMigration,
   private val passwordHasher: PasswordHasher,
   private val passwordOperationGate: PasswordOperationGate,
   @Named(DEFAULT_DISPATCHER) private val defaultDispatcher: CoroutineDispatcher
@@ -29,7 +33,8 @@ class PasswordManagerImpl @Inject constructor(
     PREFERENCES_NAME,
     passwordStatusSerializer,
     produceMigrations = {
-      listOf(passwordHashMigration)
+      // Older installs must hash the legacy app password before the duress migration can copy it.
+      listOf(passwordHashMigration, duressPasswordMigration)
     },
     alias = EncryptionAlias.PASSWORD.name,
     isDBA = true
@@ -39,14 +44,35 @@ class PasswordManagerImpl @Inject constructor(
     preferences.passwordSet && preferences.passwordHash != null
   }
 
+  override val duressPasswordStatus = context.passwordPrefs.data.map { preferences ->
+    preferences.duressPasswordHash != null
+  }
+
   override suspend fun setPassword(password: CharArray) {
+    // Changing the app password must leave the duress hash and migration state intact.
+    storePassword(password) { copy(passwordHash = it, passwordSet = true) }
+  }
+
+  override suspend fun setDuressPassword(password: CharArray) {
+    // Apply the editor's rule to every caller and clear rejected input before throwing.
+    if (!isValidDuressPassword(password)) {
+      password.clear()
+      throw IllegalArgumentException("Duress password is blank or outside the supported length range")
+    }
+    storePassword(password) { copy(duressPasswordHash = it) }
+  }
+
+  private suspend fun storePassword(
+    password: CharArray,
+    update: PasswordStatus.(PasswordHash) -> PasswordStatus
+  ) {
     try {
       passwordOperationGate.runExclusive {
         val passwordHash = withContext(defaultDispatcher) {
           passwordHasher.hash(password)
         }
         context.passwordPrefs.updateData {
-          PasswordStatus(passwordHash = passwordHash, passwordSet = true)
+          it.update(passwordHash)
         }
       }
     } finally {
@@ -54,10 +80,19 @@ class PasswordManagerImpl @Inject constructor(
     }
   }
 
-  override suspend fun checkPassword(password: CharArray): Boolean {
+  override suspend fun checkPassword(password: CharArray): Boolean =
+    verifyPassword(password, PasswordStatus::passwordHash)
+
+  override suspend fun checkDuressPassword(password: CharArray): Boolean =
+    verifyPassword(password, PasswordStatus::duressPasswordHash)
+
+  private suspend fun verifyPassword(
+    password: CharArray,
+    getHash: (PasswordStatus) -> PasswordHash?
+  ): Boolean {
     return try {
       passwordOperationGate.runExclusive {
-        val passwordHash = context.passwordPrefs.data.first().passwordHash
+        val passwordHash = getHash(context.passwordPrefs.data.first())
         passwordHash != null && withContext(defaultDispatcher) {
           passwordHasher.verify(password, passwordHash)
         }

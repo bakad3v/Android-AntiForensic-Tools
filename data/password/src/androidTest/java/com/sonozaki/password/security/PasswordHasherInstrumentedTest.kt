@@ -9,13 +9,16 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class PasswordHasherInstrumentedTest {
     @Test
-    fun hash_usesSignalArgon2Backend() {
+    fun hash_usesSignalArgon2BackendForEachPassword() {
         val passwordHasher = PasswordHasher()
-        val storedHash = passwordHasher.hash("correct horse battery staple".toCharArray())
+        val appPassword = "correct horse battery staple".toCharArray()
+        val duressPassword = "separate duress password".toCharArray()
+        val appHash = passwordHasher.hash(appPassword)
+        val duressHash = passwordHasher.hash(duressPassword)
 
-        assertTrue(
-            passwordHasher.verify("correct horse battery staple".toCharArray(), storedHash)
-        )
-        assertFalse(passwordHasher.verify("wrong password".toCharArray(), storedHash))
+        assertTrue(passwordHasher.verify(appPassword, appHash))
+        assertTrue(passwordHasher.verify(duressPassword, duressHash))
+        assertFalse(passwordHasher.verify(duressPassword, appHash))
+        assertFalse(passwordHasher.verify(appPassword, duressHash))
     }
 }

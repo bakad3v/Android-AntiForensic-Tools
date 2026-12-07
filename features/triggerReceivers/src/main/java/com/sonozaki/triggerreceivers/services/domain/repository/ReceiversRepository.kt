@@ -27,7 +27,7 @@ interface ReceiversRepository {
     suspend fun onRightPassword()
     suspend fun onWrongPassword(): Boolean
     suspend fun setAdminActive(status: Boolean)
-    suspend fun checkPassword(password: CharArray): Boolean
+    suspend fun checkDuressPassword(password: CharArray): Boolean
     suspend fun setServiceStatus(status: Boolean)
     suspend fun setRunOnBoot(status: Boolean)
     suspend fun setClicksInRow(clicks: Int, buttonSelected: ButtonSelected)

@@ -93,8 +93,9 @@ class ReceiversAdapter @Inject constructor(
         permissionsRepository.setAdminStatus(status)
     }
 
-    override suspend fun checkPassword(password: CharArray): Boolean {
-        return passwordManager.checkPassword(password)
+    override suspend fun checkDuressPassword(password: CharArray): Boolean {
+        // The trigger uses its own credential so changing the app login cannot change the match.
+        return passwordManager.checkDuressPassword(password)
     }
 
     override suspend fun setServiceStatus(status: Boolean) {
