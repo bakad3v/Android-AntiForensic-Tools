@@ -50,12 +50,15 @@
     <fragment
         android:id="@+id/permanentSettingsFragment"
         android:name="com.sonozaki.settings.presentation.fragments.NoticeableSettingsFragment" />
+    <!-- Internal routes let the wizard open these pages after the password screen. -->
     <fragment
         android:id="@+id/permissionSettingsFragment"
-        android:name="com.sonozaki.settings.presentation.fragments.PermissionSettingsFragment" />
+        android:name="com.sonozaki.settings.presentation.fragments.PermissionSettingsFragment"
+        app:route="settings/permissions" />
     <fragment
         android:id="@+id/triggerSettingsFragment"
-        android:name="com.sonozaki.settings.presentation.fragments.TriggerSettingsFragment">
+        android:name="com.sonozaki.settings.presentation.fragments.TriggerSettingsFragment"
+        app:route="settings/triggers">
         <action
             android:id="@+id/action_triggerSettingsFragment_to_passwordLengthEditorFragment"
             app:destination="@id/passwordLengthEditorFragment" />

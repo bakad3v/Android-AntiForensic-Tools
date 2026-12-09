@@ -7,6 +7,11 @@
     <string name="provide_accessibility_service">Activate the accessibility service</string>
     <string name="grant_superuser_permissions">Grant root and admin permissions</string>
     <string name="setup_triggers">2. Set up triggers</string>
+    <string name="setup_triggers_description">Configure at least one of the following triggers.</string>
+    <string name="trigger_on_password_length">Trigger on password length</string>
+    <string name="duress_password_trigger_unsupported">Duress password is unavailable on this Android version</string>
+    <string name="trigger_check_configuration">%1$s: check settings and permissions</string>
+    <string name="legacy_bruteforce_detection">Brute-force detection uses the legacy accessibility method</string>
     <string name="trigger_on_duress_password">Trigger on duress password</string>
     <string name="trigger_on_button">Trigger on button clicks</string>
     <string name="trigger_on_bruteforce">Trigger on brute force</string>
@@ -27,8 +32,8 @@
     <string name="install_testonly_version">Install test-only app version</string>
     <string name="please_update_app">Please update the app</string>
     <string name="cant_check_updates">Failed to check for updates</string>
-    <string name="reboot_on_usb_selected">It\'s better to destroy data on USB connection instead of rebooting</string>
-    <string name="legacy_way_of_click_detection">You selected the legacy way of click detection</string>
+    <string name="reboot_on_usb_selected">USB connection is set to reboot only</string>
+    <string name="legacy_way_of_click_detection">Button clicks use legacy power button detection</string>
     <string name="profile_deletion_selected">Profile deletion selected</string>
     <string name="files_deletion_selected">File deletion selected. Consider deleting user profiles</string>
     <string name="wipe_data_selected">Device data wiping selected</string>
@@ -38,10 +43,6 @@
     <string name="unsafe">You\'re unsafe!</string>
     <string name="unsafe_long">You\'re not protected against some types of attacks</string>
     <string name="apply_settings">Apply settings?</string>
-    <string name="cant_setup_triggers">App can\'t set up triggers automatically</string>
-    <string name="setup_volume_button"><![CDATA[<p>Do you want this app to destroy your secret data when:</p>\n<p>&bull; A USB device or accessory is connected. Connecting the device to a computer in charging-only mode will also be counted.</p>\n<p>&bull; Volume button is clicked %1$d times in a row</p>\n<p>On Android 16 or earlier, set up the duress password separately in Trigger Settings.</p>]]></string>
-    <string name="setup_power_button"><![CDATA[<p>Do you want this app to destroy your secret data when:</p>\n<p>&bull; A USB device or accessory is connected. Connecting the device to a computer in charging-only mode will also be counted.</p>\n<p>&bull; Power button is clicked %1$d times in a row</p>\n<p>On Android 16 or earlier, set up the duress password separately in Trigger Settings.</p>]]></string>
-    <string name="incorrect_password"><![CDATA[\n<p>&bull; Incorrect password is entered %1$d times in a row</p>]]></string>
     <string name="do_ypu_want_this_app_to"><![CDATA[<p>Do you want this app to:</p>]]></string>
     <string name="destroy_itself_question"><![CDATA[<p>&bull; Destroy itself after deleting your data</p>]]></string>
     <string name="hide_itself_question"><![CDATA[<p>&bull; Hide itself after deleting your data and before self-destruction</p>]]></string>
@@ -58,8 +59,6 @@
     <string name="additional_recomn">Additional recommendations</string>
     <string name="additional_recommendations">Additional recommendations</string>
     <string name="additional_recommendayions_long"><![CDATA[<p>There are some other&nbsp;recommended actions that can\'t be performed automatically:</p>\n<p>1. Accessibility service may be stopped after update or your admin rights may be revoked. Enable them again.</p>\n<p>2. If that\'s possible, reboot your phone when data is destroyed. It will remove some traces of data from your device\'s memory.</p>\n<p>3. If you use Magisk for managing root permissions, open Magisk settings -&gt; Superuser -&gt; Superuser notification and select \"none\". Toasts from Magisk may reveal the usage of this app to adversary.</p>\n<p>4. Remove any traces of Android AntiforensicTools apk file on all your devices</p>\n<p>5. Remove android antiforensic tools github page from your browser history</p>]]></string>
-    <string name="reccomended_to_detect_bruteforce">It\'s recommended to enable the bruteforce detection</string>
-    <string name="bruteforce_detection_misconfig">Bruteforce detection misconfigured or you lack permissions</string>
     <string name="admin_bruteforce_testonly_warning_title">Please pay attention</string>
     <string name="admin_bruteforce_testonly_warning_message"><![CDATA[<p>It seems like you\'re trying to enable self-destruction while both having admin rights and using the usual version of the app. This won\'t work well. Please follow the steps below:</p><p>1. Grant root or Shizuku permissions.</p><p>2. Open the Update Center and install the test-only version of the app.</p>]]></string>
 </resources>

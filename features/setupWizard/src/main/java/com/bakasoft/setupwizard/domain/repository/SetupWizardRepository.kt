@@ -4,6 +4,7 @@ import com.sonozaki.entities.AppLatestVersion
 import com.sonozaki.entities.BruteforceSettings
 import com.sonozaki.entities.ButtonSettings
 import com.sonozaki.entities.DeviceProtectionSettings
+import com.sonozaki.entities.PasswordLengthTriggerSettings
 import com.sonozaki.entities.Permissions
 import com.sonozaki.entities.Settings
 import com.sonozaki.entities.UsbSettings
@@ -22,7 +23,8 @@ interface SetupWizardRepository {
     val rootCommandNotEmpty: Flow<Boolean>
     val adminBruteforceWarningDisabled: Flow<Boolean>
 
-    val listeningNotifications: Flow<Boolean>
+    val passwordLengthTriggerSettings: Flow<PasswordLengthTriggerSettings>
+    val duressPasswordConfigured: Flow<Boolean>
 
     val isTestOnly: Boolean
 
@@ -30,10 +32,8 @@ interface SetupWizardRepository {
     suspend fun refreshProfiles()
     suspend fun setAdminBruteforceWarningDisabled(disabled: Boolean)
 
-    suspend fun setTriggerOnUsb()
-    suspend fun setTriggerOnVolumeButtonClicks()
-    suspend fun setTriggerOnPowerButtonClicks()
-    suspend fun setTriggerOnBruteforce()
+    suspend fun getLogsStatus(): Boolean
+    suspend fun getSafeBootStatus(): Boolean
 
     suspend fun setSelfDestruction()
     suspend fun setAppHiding()

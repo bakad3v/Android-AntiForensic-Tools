@@ -25,6 +25,7 @@ import com.sonozaki.activitystate.ActivityStateHolder
 import com.sonozaki.dialogs.DialogLauncher
 import com.sonozaki.dialogs.QuestionDialog
 import com.sonozaki.entities.Theme
+import com.sonozaki.settings.R as SettingsR
 import com.sonozaki.utils.TopLevelFunctions.launchLifecycleAwareCoroutine
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -196,6 +197,25 @@ class MainActivity : AppCompatActivity(), ActivityStateHolder {
                 ), mainBinding.drawer
             )
             NavigationUI.setupWithNavController(mainBinding.toolbar2, controller, conf)
+        } else {
+            setupSettingsBackOnLargeLayout()
+        }
+    }
+
+    private fun setupSettingsBackOnLargeLayout() {
+        // The large layout has a permanent drawer. These settings pages still need an Up button.
+        val toolbar = mainBinding.toolbar2
+        when (controller.currentDestination?.id) {
+            SettingsR.id.permissionSettingsFragment, SettingsR.id.triggerSettingsFragment,
+            SettingsR.id.passwordLengthEditorFragment, SettingsR.id.duressPasswordEditorFragment -> {
+                toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
+                toolbar.setNavigationContentDescription(androidx.navigation.ui.R.string.nav_app_bar_navigate_up_description)
+                toolbar.setNavigationOnClickListener { controller.navigateUp() }
+            }
+            else -> {
+                toolbar.navigationIcon = null
+                toolbar.setNavigationOnClickListener(null)
+            }
         }
     }
 

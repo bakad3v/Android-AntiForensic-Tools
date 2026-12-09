@@ -1,3 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="setup_triggers_description">Configura al menos uno de los siguientes activadores.</string>
+    <string name="trigger_on_password_length">Activar por longitud de contraseña</string>
+    <string name="duress_password_trigger_unsupported">La contraseña de coacción no está disponible en esta versión de Android</string>
+    <string name="trigger_check_configuration">%1$s: revisa la configuración y los permisos</string>
+    <string name="legacy_bruteforce_detection">La detección de fuerza bruta usa el método antiguo de accesibilidad</string>
+    <string name="trigger_on_duress_password">Activar con la contraseña de coacción</string>
+    <string name="trigger_on_button">Activar al pulsar botones</string>
+    <string name="trigger_on_bruteforce">Activar al detectar fuerza bruta</string>
+    <string name="trigger_on_usb_connection">Activar al conectar un dispositivo USB</string>
+    <string name="reboot_on_usb_selected">La conexión USB está configurada únicamente para reiniciar</string>
+    <string name="legacy_way_of_click_detection">La detección de pulsaciones usa el método antiguo del botón de encendido</string>
 </resources>

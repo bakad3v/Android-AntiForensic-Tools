@@ -21,6 +21,7 @@ import com.bakasoft.setupwizard.domain.entities.SettingsElementState
 import com.bakasoft.setupwizard.domain.entities.SetupWizardState
 import com.bakasoft.setupwizard.domain.entities.WizardElement
 import com.bakasoft.setupwizard.domain.routers.SetupWizardRouter
+import com.bakasoft.setupwizard.presentation.views.renderTriggerItems
 import com.bakasoft.setupwizard.presentation.viewmodel.SetupWizardVM
 import com.bakasoft.setupwizard.presentation.viewmodel.SetupWizardVM.Companion.ADMIN_BRUTEFORCE_WARNING_REQUEST
 import com.sonozaki.activitystate.ActivityState
@@ -77,7 +78,7 @@ class SetupWizardFragment: Fragment() {
 
     private fun listenState() {
         viewLifecycleOwner.launchLifecycleAwareCoroutine {
-            viewModel.wizardSate.collect { state ->
+            viewModel.wizardState.collect { state ->
                 when(state) {
                     is SetupWizardState.Loading -> {
                         showLoading(true)
@@ -86,7 +87,8 @@ class SetupWizardFragment: Fragment() {
                         showLoading(false)
                         setupColors(state.dataMap)
                         setupClickListeners(state.dataSelected)
-                        setupWizards(state.triggersFixActive, state.protectionFixActive)
+                        binding.renderTriggerItems(state)
+                        binding.setupProtectionAutomatically.isEnabled = state.protectionFixActive
                         setupButtonTexts(state.dataMap, state.dataSelected, state.permissionsState)
                         setupAppState(state.state)
                     }
@@ -163,28 +165,6 @@ class SetupWizardFragment: Fragment() {
                 }
             }
 
-            val usbSettings = map.getOrDefault(WizardElement.TRIGGER_ON_USB,
-                SettingsElementState.UNKNOW)
-
-            when(usbSettings) {
-                SettingsElementState.NOT_NEEDED, SettingsElementState.UNKNOW -> {}
-                SettingsElementState.REQUIRED, SettingsElementState.OK ->
-                    triggerOnUsbConnection.setText(requireContext().getString(R.string.trigger_on_usb_connection))
-                SettingsElementState.RECOMMENDED ->
-                    triggerOnUsbConnection.setText(requireContext().getString(R.string.reboot_on_usb_selected))
-            }
-
-            val buttonSettings = map.getOrDefault(WizardElement.TRIGGER_ON_CLICKS,
-                SettingsElementState.UNKNOW)
-
-            when(buttonSettings) {
-                SettingsElementState.NOT_NEEDED, SettingsElementState.UNKNOW -> {}
-                SettingsElementState.REQUIRED, SettingsElementState.OK ->
-                    triggerOnButton.setText(requireContext().getString(R.string.trigger_on_button))
-                SettingsElementState.RECOMMENDED ->
-                    triggerOnButton.setText(requireContext().getString(R.string.legacy_way_of_click_detection))
-            }
-
             when(permissionsState) {
                 PermissionsState.PERFECT, PermissionsState.NOT_ENOUGH ->
                     grantSuperuserPermissions.setText(requireContext().getString(R.string.grant_superuser_permissions))
@@ -192,23 +172,6 @@ class SetupWizardFragment: Fragment() {
                     grantSuperuserPermissions.setText(requireContext().getString(R.string.some_permissions_granted))
                 PermissionsState.PROBABLY_ENOUGH ->
                     grantSuperuserPermissions.setText(requireContext().getString(R.string.probably_enough_permissions))
-            }
-
-            val bruteforceSettings = map.getOrDefault(WizardElement.TRIGGER_ON_BRUTEFORCE,
-                SettingsElementState.UNKNOW)
-            when(bruteforceSettings) {
-                SettingsElementState.RECOMMENDED -> triggerOnBruteforce.setText(
-                    requireContext().getString(R.string.reccomended_to_detect_bruteforce)
-                )
-
-                SettingsElementState.REQUIRED -> triggerOnBruteforce.setText(
-                    requireContext().getString(R.string.bruteforce_detection_misconfig)
-                )
-
-                SettingsElementState.NOT_NEEDED, SettingsElementState.UNKNOW, SettingsElementState.OK ->
-                    triggerOnBruteforce.setText(
-                        requireContext().getString(R.string.trigger_on_bruteforce)
-                    )
             }
 
             val safeBootSettings = map.getOrDefault(WizardElement.DISABLE_SAFE_BOOT,
@@ -253,19 +216,6 @@ class SetupWizardFragment: Fragment() {
         }
     }
 
-    private fun setupWizards(triggersFixActive: Boolean, protectionFixActive: Boolean) {
-        with(binding) {
-            setupTriggersAutomatically.isEnabled = triggersFixActive
-            setupTriggersAutomatically.setOnClickListener {
-                findNavController().navigate(R.id.action_setupWizardFragment_to_setupTriggersConfirmationFragment)
-            }
-            setupProtectionAutomatically.isEnabled = protectionFixActive
-            setupProtectionAutomatically.setOnClickListener {
-                findNavController().navigate(R.id.action_setupWizardFragment_to_setupProtectionConfirmationFragment)
-            }
-        }
-    }
-
     private fun setupClickListeners(dataSelected: DataSelected) {
         with(binding) {
             val link = when (dataSelected) {
@@ -304,14 +254,6 @@ class SetupWizardFragment: Fragment() {
                 SettingsElementState.UNKNOW))
             grantSuperuserPermissions.setState(dataMap.getOrDefault(WizardElement.SUPERUSER_PERMISSIONS,
                 SettingsElementState.UNKNOW))
-            triggerOnUsbConnection.setState(dataMap.getOrDefault(WizardElement.TRIGGER_ON_USB,
-                SettingsElementState.UNKNOW))
-            triggerOnDuressPassword.setState(dataMap.getOrDefault(WizardElement.TRIGGER_ON_PASSWORD,
-                SettingsElementState.UNKNOW))
-            triggerOnButton.setState(dataMap.getOrDefault(WizardElement.TRIGGER_ON_CLICKS,
-                SettingsElementState.UNKNOW))
-            triggerOnBruteforce.setState(dataMap.getOrDefault(WizardElement.TRIGGER_ON_BRUTEFORCE,
-                SettingsElementState.UNKNOW))
             removeItself.setState(dataMap.getOrDefault(WizardElement.ENABLE_SELF_DESTRUCTION,
                 SettingsElementState.UNKNOW))
             hideApp.setState(dataMap.getOrDefault(WizardElement.ENABLE_HIDING,
@@ -349,17 +291,16 @@ class SetupWizardFragment: Fragment() {
             grantSuperuserPermissions.setOnClickListener {
                 setupWizardRouter.openPermissionSettings(findNavController())
             }
-            triggerOnUsbConnection.setOnClickListener {
+            val openTriggerSettings = View.OnClickListener {
                 setupWizardRouter.openTriggerSettings(findNavController())
             }
-            triggerOnDuressPassword.setOnClickListener {
-                setupWizardRouter.openTriggerSettings(findNavController())
-            }
-            triggerOnButton.setOnClickListener {
-                setupWizardRouter.openTriggerSettings(findNavController())
-            }
-            triggerOnBruteforce.setOnClickListener {
-                setupWizardRouter.openTriggerSettings(findNavController())
+            triggerOnUsbConnection.setOnClickListener(openTriggerSettings)
+            triggerOnDuressPassword.setOnClickListener(openTriggerSettings)
+            triggerOnPasswordLength.setOnClickListener(openTriggerSettings)
+            triggerOnButton.setOnClickListener(openTriggerSettings)
+            triggerOnBruteforce.setOnClickListener(openTriggerSettings)
+            setupProtectionAutomatically.setOnClickListener {
+                findNavController().navigate(R.id.action_setupWizardFragment_to_setupProtectionConfirmationFragment)
             }
             removeItself.setOnClickListener {
                 setupWizardRouter.openDataDestructionSettings(findNavController())

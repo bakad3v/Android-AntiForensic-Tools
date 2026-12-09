@@ -186,6 +186,14 @@
                             android:paddingVertical="@dimen/margin_normal"
                             android:text="@string/setup_triggers" />
 
+                        <TextView
+                            style="?attr/textAppearanceBodyMedium"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/margin_normal"
+                            android:gravity="center"
+                            android:text="@string/setup_triggers_description" />
+
                         <com.bakasoft.setupwizard.presentation.views.WizardItem
                             android:id="@+id/trigger_on_usb_connection"
                             android:layout_width="match_parent"
@@ -203,10 +211,18 @@
                         </com.bakasoft.setupwizard.presentation.views.WizardItem>
 
                         <com.bakasoft.setupwizard.presentation.views.WizardItem
+                            android:id="@+id/trigger_on_password_length"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/margin_normal"
+                            app:settingsText="@string/trigger_on_password_length" />
+
+                        <com.bakasoft.setupwizard.presentation.views.WizardItem
                             android:id="@+id/trigger_on_button"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="@dimen/margin_normal" />
+                            android:layout_marginBottom="@dimen/margin_normal"
+                            app:settingsText="@string/trigger_on_button" />
 
                         <com.bakasoft.setupwizard.presentation.views.WizardItem
                             android:id="@+id/trigger_on_bruteforce"
@@ -214,27 +230,13 @@
                             android:layout_height="wrap_content"
                             app:settingsText="@string/trigger_on_bruteforce" />
 
-                        <LinearLayout
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/triggers_help"
+                            style="@style/Widget.Material3.Button.TextButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/triggers_help"
-                                style="@style/Widget.Material3.Button.TextButton"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                app:icon="@drawable/baseline_help_24"
-                                android:text="@string/help" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/setup_triggers_automatically"
-                                style="@style/Widget.Material3.Button.TextButton"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                app:icon="@drawable/baseline_auto_fix_normal_24"
-                                android:text="@string/fix_automatically" />
-                        </LinearLayout>
+                            app:icon="@drawable/baseline_help_24"
+                            android:text="@string/help" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

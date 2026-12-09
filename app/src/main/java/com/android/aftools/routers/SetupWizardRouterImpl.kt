@@ -3,6 +3,7 @@ package com.android.aftools.routers
 import androidx.core.os.bundleOf
 import androidx.navigation.NavController
 import com.android.aftools.R
+import com.bakasoft.setupwizard.R as WizardR
 import com.bakasoft.setupwizard.domain.routers.SetupWizardRouter
 import com.sonozaki.settings.navigation.SettingsNavigationTarget
 import javax.inject.Inject
@@ -21,11 +22,11 @@ class SetupWizardRouterImpl @Inject constructor(): SetupWizardRouter {
     }
 
     override fun openPermissionSettings(navController: NavController) {
-        openSettings(navController, SettingsNavigationTarget.PERMISSIONS)
+        openSettingsPage(navController, SettingsNavigationTarget.PERMISSIONS_ROUTE)
     }
 
     override fun openTriggerSettings(navController: NavController) {
-        openSettings(navController, SettingsNavigationTarget.TRIGGERS)
+        openSettingsPage(navController, SettingsNavigationTarget.TRIGGERS_ROUTE)
     }
 
     override fun openPermanentSettings(navController: NavController) {
@@ -38,6 +39,13 @@ class SetupWizardRouterImpl @Inject constructor(): SetupWizardRouter {
 
     override fun openMultiuserSettings(navController: NavController) {
         openSettings(navController, SettingsNavigationTarget.MULTIUSER)
+    }
+
+    private fun openSettingsPage(navController: NavController, route: String) {
+        // Use the in-app route to open the page directly and keep the wizard on the back stack.
+        if (navController.currentDestination?.id == WizardR.id.setupWizardFragment) {
+            navController.navigate(route)
+        }
     }
 
     private fun openSettings(navController: NavController, target: String) {

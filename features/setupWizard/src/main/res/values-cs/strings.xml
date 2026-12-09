@@ -1,3 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="setup_triggers_description">Nastavte alespoň jeden z následujících spouštěčů.</string>
+    <string name="trigger_on_password_length">Spuštění podle délky hesla</string>
+    <string name="duress_password_trigger_unsupported">Nouzové heslo není v této verzi Androidu dostupné</string>
+    <string name="trigger_check_configuration">%1$s: zkontrolujte nastavení a oprávnění</string>
+    <string name="legacy_bruteforce_detection">Detekce útoku hrubou silou používá starší metodu zpřístupnění</string>
+    <string name="trigger_on_duress_password">Spuštění nouzovým heslem</string>
+    <string name="trigger_on_button">Spuštění stisknutím tlačítek</string>
+    <string name="trigger_on_bruteforce">Spuštění při detekci útoku hrubou silou</string>
+    <string name="trigger_on_usb_connection">Spuštění při připojení USB</string>
+    <string name="reboot_on_usb_selected">Připojení USB je nastaveno pouze na restart</string>
+    <string name="legacy_way_of_click_detection">Detekce stisků používá starší metodu sledování tlačítka napájení</string>
 </resources>

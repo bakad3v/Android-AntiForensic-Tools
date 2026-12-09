@@ -12,8 +12,8 @@ import com.sonozaki.utils.UIText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -31,15 +31,18 @@ class SetupWizardVM @Inject constructor(
 
     val dialogActionsFlow = dialogActionsChannel.receiveAsFlow()
 
-    val wizardSate = getWizardStateUseCase()
+    val wizardState = channelFlow {
+        // Refresh updates and profiles alongside settings so a network check cannot delay a return.
+        launch { loadDataUseCase() }
+        getWizardStateUseCase().collect { send(it) }
+    }
         .onEach(::showAdminBruteforceWarningIfNeeded)
         .stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(0, 0),
-        SetupWizardState.Loading
-    ).onSubscription {
-        loadDataUseCase()
-    }
+            viewModelScope,
+            // Stop collecting and release the cached wizard data when the last subscriber leaves.
+            SharingStarted.WhileSubscribed(0, 0),
+            SetupWizardState.Loading
+        )
 
     private suspend fun showAdminBruteforceWarningIfNeeded(state: SetupWizardState.Data) {
         if (!state.showAdminBruteforceTestOnlyWarning || adminBruteforceWarningShown) return

@@ -10,29 +10,24 @@ import com.sonozaki.data.profiles.repository.ProfilesRepository
 import com.sonozaki.data.settings.repositories.BruteforceRepository
 import com.sonozaki.data.settings.repositories.ButtonSettingsRepository
 import com.sonozaki.data.settings.repositories.DeviceProtectionSettingsRepository
-import com.sonozaki.data.settings.repositories.NotificationSettingsRepository
+import com.sonozaki.data.settings.repositories.PasswordLengthTriggerRepository
 import com.sonozaki.data.settings.repositories.PermissionsRepository
 import com.sonozaki.data.settings.repositories.SettingsRepository
 import com.sonozaki.data.settings.repositories.UsbSettingsRepository
 import com.sonozaki.entities.AppLatestVersion
-import com.sonozaki.entities.BruteforceDetectingMethod
 import com.sonozaki.entities.BruteforceSettings
 import com.sonozaki.entities.ButtonSettings
 import com.sonozaki.entities.DeviceProtectionSettings
 import com.sonozaki.entities.MultiuserUIProtection
-import com.sonozaki.entities.NotificationSettings
 import com.sonozaki.entities.Permissions
-import com.sonozaki.entities.PowerButtonTriggerOptions
 import com.sonozaki.entities.Settings
 import com.sonozaki.entities.UsbSettings
-import com.sonozaki.entities.VolumeButtonTriggerOptions
 import com.sonozaki.password.repository.PasswordManager
 import com.sonozaki.root.repository.RootRepository
 import com.sonozaki.superuser.superuser.SuperUserManager
 import com.sonozaki.utils.TopLevelFunctions.isTestOnlyApp
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
@@ -48,7 +43,7 @@ class SetupWizardRepositoryAdapter @Inject constructor(
     private val appUpdateRepository: AppUpdateRepository,
     private val superUserManager: SuperUserManager,
     private val rootRepository: RootRepository,
-    private val notificationSettingsRepository: NotificationSettingsRepository,
+    private val passwordLengthTriggerRepository: PasswordLengthTriggerRepository,
     private val dialogsRepository: DialogsRepository,
     private val passwordManager: PasswordManager,
     @ApplicationContext private val context: Context
@@ -56,10 +51,11 @@ class SetupWizardRepositoryAdapter @Inject constructor(
     override val permissions: Flow<Permissions>
         get() = permissionsRepository.permissions
     override val settings: Flow<Settings>
-        get() = combine(settingsRepository.settings, passwordManager.duressPasswordStatus) { settings, configured ->
-            // A legacy enabled flag without a credential cannot make the trigger ready.
-            settings.copy(runOnDuressPassword = settings.runOnDuressPassword && configured)
-        }
+        get() = settingsRepository.settings
+    override val duressPasswordConfigured
+        get() = passwordManager.duressPasswordStatus
+    override val passwordLengthTriggerSettings
+        get() = passwordLengthTriggerRepository.settings
     override val filesSelected: Flow<Boolean>
         get() = filesRepository.getFiles().map { it.list.isNotEmpty() }
     override val profilesSelected: Flow<Boolean>
@@ -83,10 +79,6 @@ class SetupWizardRepositoryAdapter @Inject constructor(
     override val isTestOnly: Boolean
         get() = context.isTestOnlyApp()
 
-    override val listeningNotifications = notificationSettingsRepository.notificationSettings.map {
-        it == NotificationSettings.ENABLED
-    }
-
     override val rootCommandNotEmpty = rootRepository.getRootCommand().map { it.isNotBlank() }
 
     override val adminBruteforceWarningDisabled =
@@ -104,21 +96,11 @@ class SetupWizardRepositoryAdapter @Inject constructor(
         dialogsRepository.setAdminBruteforceWarningDisabled(disabled)
     }
 
-    override suspend fun setTriggerOnUsb() {
-       usbSettingsRepository.setUsbSettings(UsbSettings.RUN_ON_CONNECTION)
-    }
+    override suspend fun getLogsStatus(): Boolean =
+        superUserManager.getSuperUser().getLogsStatus()
 
-    override suspend fun setTriggerOnVolumeButtonClicks() {
-        buttonSettingsRepository.setTriggerOnVolumeButtonStatus(VolumeButtonTriggerOptions.ON_VOLUME_UP)
-    }
-
-    override suspend fun setTriggerOnPowerButtonClicks() {
-        buttonSettingsRepository.setTriggerOnButtonStatus(PowerButtonTriggerOptions.SUPERUSER_WAY)
-    }
-
-    override suspend fun setTriggerOnBruteforce() {
-        bruteforceRepository.setBruteforceStatus(BruteforceDetectingMethod.ADMIN)
-    }
+    override suspend fun getSafeBootStatus(): Boolean =
+        superUserManager.getSuperUser().getSafeBootStatus()
 
     override suspend fun setSelfDestruction() {
         settingsRepository.setRemoveItself(true)

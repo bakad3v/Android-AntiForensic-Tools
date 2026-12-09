@@ -97,10 +97,6 @@ class SettingsFragment: AbstractSettingsFragment() {
         val destination = when (target) {
             SettingsNavigationTarget.DATA_DESTRUCTION ->
                 R.id.action_settingsFragment_to_dataDestructionSettingsFragment
-            SettingsNavigationTarget.PERMISSIONS ->
-                R.id.action_settingsFragment_to_permissionSettingsFragment
-            SettingsNavigationTarget.TRIGGERS ->
-                R.id.action_settingsFragment_to_triggerSettingsFragment
             SettingsNavigationTarget.PERMANENT ->
                 R.id.action_settingsFragment_to_permanentSettingsFragment
             SettingsNavigationTarget.NOTIFICATIONS ->

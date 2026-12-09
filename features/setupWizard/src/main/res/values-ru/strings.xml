@@ -1,3 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="setup_triggers_description">Настройте хотя бы один из следующих триггеров.</string>
+    <string name="trigger_on_password_length">Срабатывание по длине пароля</string>
+    <string name="duress_password_trigger_unsupported">Тревожный пароль недоступен в этой версии Android</string>
+    <string name="trigger_check_configuration">%1$s: проверьте настройки и разрешения</string>
+    <string name="legacy_bruteforce_detection">Для обнаружения перебора пароля используется устаревший метод через службу специальных возможностей</string>
+    <string name="trigger_on_duress_password">Срабатывание по тревожному паролю</string>
+    <string name="trigger_on_button">Срабатывание по нажатиям кнопок</string>
+    <string name="trigger_on_bruteforce">Срабатывание при обнаружении перебора пароля</string>
+    <string name="trigger_on_usb_connection">Срабатывание при подключении USB</string>
+    <string name="reboot_on_usb_selected">При подключении USB настроена только перезагрузка</string>
+    <string name="legacy_way_of_click_detection">Используется устаревший метод обнаружения нажатий кнопки питания</string>
+</resources>

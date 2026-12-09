@@ -1,3 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="setup_triggers_description">请至少配置以下一个触发器。</string>
+    <string name="trigger_on_password_length">根据密码长度触发</string>
+    <string name="duress_password_trigger_unsupported">此 Android 版本不支持胁迫密码</string>
+    <string name="trigger_check_configuration">%1$s：请检查设置和权限</string>
+    <string name="legacy_bruteforce_detection">暴力破解检测使用旧版无障碍服务方式</string>
+    <string name="trigger_on_duress_password">使用胁迫密码触发</string>
+    <string name="trigger_on_button">按下按钮时触发</string>
+    <string name="trigger_on_bruteforce">检测到暴力破解时触发</string>
+    <string name="trigger_on_usb_connection">连接 USB 时触发</string>
+    <string name="reboot_on_usb_selected">连接 USB 时仅重启设备</string>
+    <string name="legacy_way_of_click_detection">按钮触发使用旧版电源键检测方式</string>
+</resources>

@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.isVisible
 import com.bakasoft.setupwizard.R
 import com.bakasoft.setupwizard.domain.entities.SettingsElementState
 import com.google.android.material.card.MaterialCardView
@@ -58,6 +59,11 @@ class WizardItem @JvmOverloads constructor(
 
     override fun setOnClickListener(l: OnClickListener?) {
         super.setOnClickListener(l)
+    }
+
+    fun setAvailable(available: Boolean) {
+        isEnabled = available
+        endArrow.isVisible = available
     }
 
     fun setState(state: SettingsElementState) {
