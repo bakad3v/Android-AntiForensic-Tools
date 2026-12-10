@@ -11,4 +11,10 @@
     <string name="trigger_on_usb_connection">连接 USB 时触发</string>
     <string name="reboot_on_usb_selected">连接 USB 时仅重启设备</string>
     <string name="legacy_way_of_click_detection">按钮触发使用旧版电源键检测方式</string>
+    <string name="configure_destruction_actions">3. 设置数据删除</string>
+    <string name="configure_at_least_one_action">请至少配置并启用一项操作。</string>
+    <string name="wizard_profile_deletion">删除资料</string>
+    <string name="wizard_device_wipe">擦除设备</string>
+    <string name="wizard_root_commands">Root 命令</string>
+    <string name="wizard_file_deletion">删除文件</string>
 </resources>

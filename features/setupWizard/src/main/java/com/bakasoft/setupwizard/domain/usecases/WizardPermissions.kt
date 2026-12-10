@@ -5,8 +5,10 @@ import com.bakasoft.setupwizard.domain.entities.PermissionsState
 import com.sonozaki.entities.BruteforceDetectingMethod
 import com.sonozaki.entities.Permissions
 
+// Device Admin can wipe before Android 14 when the backend selects it. Shizuku takes
+// precedence over Device Admin, and the Shizuku path cannot wipe without device-owner access.
 internal fun Permissions.canWipeDevice(sdkInt: Int): Boolean =
-    isRoot || isShizuku || isOwner || (isAdmin && sdkInt < Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    isRoot || isOwner || (isAdmin && !isShizuku && sdkInt < Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 
 internal fun Permissions.canRunSelectedActions(
     rootCommand: Boolean,

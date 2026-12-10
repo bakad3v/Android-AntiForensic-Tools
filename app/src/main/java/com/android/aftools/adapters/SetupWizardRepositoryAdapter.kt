@@ -4,6 +4,7 @@ import android.content.Context
 import com.bakasoft.appupdater.repository.AppUpdateRepository
 import com.bakad3v.dialogs.repository.DialogsRepository
 import com.bakasoft.network.RequestResult
+import com.bakasoft.setupwizard.domain.entities.FileDeletionTargets
 import com.bakasoft.setupwizard.domain.repository.SetupWizardRepository
 import com.sonozaki.data.files.repository.FilesRepository
 import com.sonozaki.data.profiles.repository.ProfilesRepository
@@ -23,13 +24,17 @@ import com.sonozaki.entities.Permissions
 import com.sonozaki.entities.Settings
 import com.sonozaki.entities.UsbSettings
 import com.sonozaki.password.repository.PasswordManager
+import com.sonozaki.resources.IO_DISPATCHER
 import com.sonozaki.root.repository.RootRepository
 import com.sonozaki.superuser.superuser.SuperUserManager
 import com.sonozaki.utils.TopLevelFunctions.isTestOnlyApp
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import javax.inject.Named
 
 class SetupWizardRepositoryAdapter @Inject constructor(
     private val settingsRepository: SettingsRepository,
@@ -46,7 +51,8 @@ class SetupWizardRepositoryAdapter @Inject constructor(
     private val passwordLengthTriggerRepository: PasswordLengthTriggerRepository,
     private val dialogsRepository: DialogsRepository,
     private val passwordManager: PasswordManager,
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    @Named(IO_DISPATCHER) private val ioDispatcher: CoroutineDispatcher
 ): SetupWizardRepository {
     override val permissions: Flow<Permissions>
         get() = permissionsRepository.permissions
@@ -56,10 +62,20 @@ class SetupWizardRepositoryAdapter @Inject constructor(
         get() = passwordManager.duressPasswordStatus
     override val passwordLengthTriggerSettings
         get() = passwordLengthTriggerRepository.settings
-    override val filesSelected: Flow<Boolean>
-        get() = filesRepository.getFiles().map { it.list.isNotEmpty() }
+    override val fileDeletionTargets: Flow<FileDeletionTargets> = filesRepository.getFiles().map { files ->
+        if (files.list.isEmpty()) return@map FileDeletionTargets.NONE
+
+        // The picker persists read/write access for each saved file or tree URI. Read the current
+        // grants whenever the wizard collects the list, including after returning from settings.
+        val grantedUris = context.contentResolver.persistedUriPermissions.mapNotNullTo(mutableSetOf()) {
+            if (it.isReadPermission && it.isWritePermission) it.uri.toString() else null
+        }
+        if (files.list.all { it.uri in grantedUris }) FileDeletionTargets.HAS_ACCESS
+        else FileDeletionTargets.MISSING_ACCESS
+    }.flowOn(ioDispatcher)
     override val profilesSelected: Flow<Boolean>
-        get() = profilesRepository.getProfiles().map { it?.any { it.toDelete } == true }
+        // Saved selections remain relevant when the device profile list cannot be loaded.
+        get() = profilesRepository.getProfilesToDelete().map { it.isNotEmpty() }
     override val usbSettings: Flow<UsbSettings>
         get() = usbSettingsRepository.usbSettings
     override val buttonSettings: Flow<ButtonSettings>

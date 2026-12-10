@@ -18,15 +18,15 @@ class SetupWizardRouterImpl @Inject constructor(): SetupWizardRouter {
     }
 
     override fun openDataDestructionSettings(navController: NavController) {
-        openSettings(navController, SettingsNavigationTarget.DATA_DESTRUCTION)
+        navController.navigateFromWizard { navigate(SettingsNavigationTarget.DATA_DESTRUCTION_ROUTE) }
     }
 
     override fun openPermissionSettings(navController: NavController) {
-        openSettingsPage(navController, SettingsNavigationTarget.PERMISSIONS_ROUTE)
+        navController.navigateFromWizard { navigate(SettingsNavigationTarget.PERMISSIONS_ROUTE) }
     }
 
     override fun openTriggerSettings(navController: NavController) {
-        openSettingsPage(navController, SettingsNavigationTarget.TRIGGERS_ROUTE)
+        navController.navigateFromWizard { navigate(SettingsNavigationTarget.TRIGGERS_ROUTE) }
     }
 
     override fun openPermanentSettings(navController: NavController) {
@@ -41,10 +41,10 @@ class SetupWizardRouterImpl @Inject constructor(): SetupWizardRouter {
         openSettings(navController, SettingsNavigationTarget.MULTIUSER)
     }
 
-    private fun openSettingsPage(navController: NavController, route: String) {
-        // Use the in-app route to open the page directly and keep the wizard on the back stack.
-        if (navController.currentDestination?.id == WizardR.id.setupWizardFragment) {
-            navController.navigate(route)
+    private inline fun NavController.navigateFromWizard(open: NavController.() -> Unit) {
+        // Ignore repeated clicks after leaving the wizard so one Back returns to it.
+        if (currentDestination?.id == WizardR.id.setupWizardFragment) {
+            open()
         }
     }
 
@@ -56,14 +56,14 @@ class SetupWizardRouterImpl @Inject constructor(): SetupWizardRouter {
     }
 
     override fun openProfiles(navController: NavController) {
-        navController.navigate(R.id.profilesFragment)
+        navController.navigateFromWizard { navigate(R.id.profilesFragment) }
     }
 
     override fun openFiles(navController: NavController) {
-        navController.navigate(R.id.setupFilesFragment)
+        navController.navigateFromWizard { navigate(R.id.setupFilesFragment) }
     }
 
     override fun openRoot(navController: NavController) {
-        navController.navigate(R.id.rootFragment)
+        navController.navigateFromWizard { navigate(R.id.rootFragment) }
     }
 }

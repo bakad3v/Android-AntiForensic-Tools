@@ -3,6 +3,7 @@ package com.bakasoft.setupwizard.domain.usecases
 import android.os.Build
 import com.bakasoft.setupwizard.domain.entities.AppState
 import com.bakasoft.setupwizard.domain.entities.DataSelected
+import com.bakasoft.setupwizard.domain.entities.FileDeletionTargets
 import com.bakasoft.setupwizard.domain.entities.PermissionsState
 import com.bakasoft.setupwizard.domain.entities.SettingsElementState
 import com.bakasoft.setupwizard.domain.entities.SetupWizardState
@@ -34,7 +35,7 @@ class GetWizardStateUseCase @Inject constructor(
             ::TriggerConfiguration
         )
         val selected = combine(
-            repository.filesSelected,
+            repository.fileDeletionTargets,
             repository.profilesSelected,
             repository.rootCommandNotEmpty,
             ::SelectedActions
@@ -48,7 +49,7 @@ class GetWizardStateUseCase @Inject constructor(
 
         return combine(repository.settings, repository.permissions, triggers, selected, protection) {
             settings, permissions, triggerConfiguration, selectedActions, protectionChecks ->
-            val (filesSelected, profilesSelected, rootCommandNotEmpty) = selectedActions
+            val (fileTargets, profilesSelected, rootCommandNotEmpty) = selectedActions
             val (deviceProtectionSettings, appLatestData, adminBruteforceWarningDisabled) = protectionChecks
             val testOnlyNeeded = permissions.isAdmin && settings.removeItself
             val appVersionState = getAppVersionState(appLatestData, testOnlyNeeded)
@@ -63,28 +64,13 @@ class GetWizardStateUseCase @Inject constructor(
                 duressSupported = isDuressPasswordTriggerSupported(sdkInt)
             )
 
-            val selectedData =
-                getSelectedData(profilesSelected, settings, filesSelected, rootCommandNotEmpty)
-
-            val selectedDataState = when (selectedData) {
-                DataSelected.PROFILES, DataSelected.WIPE -> SettingsElementState.OK
-                DataSelected.FILES, DataSelected.ROOT -> SettingsElementState.RECOMMENDED
-                DataSelected.NONE -> SettingsElementState.REQUIRED
-            }
-
-            val activeDestructionStateCheck = when (selectedData) {
-                DataSelected.PROFILES -> settings.deleteProfiles
-                DataSelected.FILES -> settings.deleteFiles
-                DataSelected.ROOT -> settings.runRoot
-                DataSelected.WIPE -> true
-                DataSelected.NONE -> false
-            }
-
-            val activeDestructionState = if (activeDestructionStateCheck) {
-                SettingsElementState.OK
-            } else {
-                SettingsElementState.REQUIRED
-            }
+            val actionStates = evaluateWizardActions(
+                settings, permissions, sdkInt, profilesSelected, rootCommandNotEmpty, fileTargets
+            )
+            // The protection recommendations still follow the highest-priority saved selection.
+            val selectedData = getSelectedData(
+                profilesSelected, settings, fileTargets != FileDeletionTargets.NONE, rootCommandNotEmpty
+            )
 
             val enableSelfDestructionState = getEnableSelfDestructionState(selectedData, settings)
 
@@ -118,8 +104,7 @@ class GetWizardStateUseCase @Inject constructor(
                 triggerStatuses.forEach { (element, status) ->
                     put(element, status.wizardState(hasSuitableTrigger))
                 }
-                put(WizardElement.SELECT_DATA, selectedDataState)
-                put(WizardElement.ACTIVATE_DESTRUCTION, activeDestructionState)
+                putAll(actionStates)
                 put(WizardElement.ENABLE_SELF_DESTRUCTION, enableSelfDestructionState)
                 put(WizardElement.ENABLE_HIDING, appHidingState)
                 put(WizardElement.DISABLE_SAFE_BOOT, disableSafeBootState)
@@ -241,7 +226,8 @@ class GetWizardStateUseCase @Inject constructor(
         return when(selected) {
             DataSelected.ROOT -> permissions.isRoot
             DataSelected.PROFILES, DataSelected.FILES -> permissions.isRoot || (permissions.isShizuku && permissions.isOwner)
-            DataSelected.WIPE -> permissions.canWipeDevice(sdkInt)
+            // Shizuku can apply some protection settings even when it cannot wipe the device.
+            DataSelected.WIPE -> permissions.isShizuku || permissions.canWipeDevice(sdkInt)
             DataSelected.NONE -> false
         }
     }
@@ -343,7 +329,7 @@ class GetWizardStateUseCase @Inject constructor(
     }
 
     private data class SelectedActions(
-        val filesSelected: Boolean,
+        val fileTargets: FileDeletionTargets,
         val profilesSelected: Boolean,
         val rootCommandNotEmpty: Boolean
     )

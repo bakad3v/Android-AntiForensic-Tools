@@ -16,9 +16,12 @@
     <string name="trigger_on_button">Trigger on button clicks</string>
     <string name="trigger_on_bruteforce">Trigger on brute force</string>
     <string name="trigger_on_usb_connection">Trigger on USB connection</string>
-    <string name="select_data_destruction">3. Select data to destroy</string>
-    <string name="select_data">Select data to delete (profiles recommended)</string>
-    <string name="activate_data_destruction">Activate data destruction</string>
+    <string name="configure_destruction_actions">3. Set up data destruction</string>
+    <string name="configure_at_least_one_action">Configure and enable at least one action.</string>
+    <string name="wizard_profile_deletion">Profile deletion</string>
+    <string name="wizard_device_wipe">Device wipe</string>
+    <string name="wizard_root_commands">Root commands</string>
+    <string name="wizard_file_deletion">File deletion</string>
     <string name="setup_antiforensic_protection">4. Set up antiforensic protection</string>
     <string name="enable_self_destruction">Enable app self-destruction</string>
     <string name="enable_app_hidding">Enable app hiding</string>
@@ -34,10 +37,6 @@
     <string name="cant_check_updates">Failed to check for updates</string>
     <string name="reboot_on_usb_selected">USB connection is set to reboot only</string>
     <string name="legacy_way_of_click_detection">Button clicks use legacy power button detection</string>
-    <string name="profile_deletion_selected">Profile deletion selected</string>
-    <string name="files_deletion_selected">File deletion selected. Consider deleting user profiles</string>
-    <string name="wipe_data_selected">Device data wiping selected</string>
-    <string name="root_selected">Root commands specified. Wizard can\'t analyze root commands</string>
     <string name="some_warnings">We\'re unsure you\'re alright</string>
     <string name="some_warnings_long">Some recommendations are not followed, but maybe you know what you are doing...</string>
     <string name="unsafe">You\'re unsafe!</string>

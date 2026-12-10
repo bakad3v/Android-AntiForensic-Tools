@@ -11,4 +11,10 @@
     <string name="trigger_on_usb_connection">Activar al conectar un dispositivo USB</string>
     <string name="reboot_on_usb_selected">La conexión USB está configurada únicamente para reiniciar</string>
     <string name="legacy_way_of_click_detection">La detección de pulsaciones usa el método antiguo del botón de encendido</string>
+    <string name="configure_destruction_actions">3. Configura el borrado de datos</string>
+    <string name="configure_at_least_one_action">Configura y activa al menos una acción.</string>
+    <string name="wizard_profile_deletion">Eliminación de perfiles</string>
+    <string name="wizard_device_wipe">Borrado del dispositivo</string>
+    <string name="wizard_root_commands">Comandos root</string>
+    <string name="wizard_file_deletion">Eliminación de archivos</string>
 </resources>

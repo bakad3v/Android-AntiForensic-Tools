@@ -20,6 +20,7 @@ import com.android.aftools.R
 import com.android.aftools.databinding.MainActivityBinding
 import com.android.aftools.presentation.viewmodels.MainVM
 import com.android.aftools.presentation.viewmodels.MainVM.Companion.UPDATE_POPUP_REQUEST
+import com.bakasoft.setupwizard.R as WizardR
 import com.sonozaki.activitystate.ActivityState
 import com.sonozaki.activitystate.ActivityStateHolder
 import com.sonozaki.dialogs.DialogLauncher
@@ -182,7 +183,16 @@ class MainActivity : AppCompatActivity(), ActivityStateHolder {
     }
 
     private fun setupToolbarMenu() {
-        if (mainBinding.bigLayout == null) {
+        // Wizard action pages should offer Up even when the drawer usually treats them as top-level.
+        val openedFromWizard = controller.previousBackStackEntry?.destination?.id == WizardR.id.setupWizardFragment
+        val isWizardAction = when (controller.currentDestination?.id) {
+            R.id.profilesFragment, SettingsR.id.dataDestructionSettingsFragment,
+            R.id.rootFragment, R.id.setupFilesFragment -> true
+            else -> false
+        }
+        if (openedFromWizard && isWizardAction) {
+            setupToolbarUp()
+        } else if (mainBinding.bigLayout == null) {
             val conf = AppBarConfiguration(
                 setOf(
                     R.id.wizardGraph,
@@ -207,15 +217,19 @@ class MainActivity : AppCompatActivity(), ActivityStateHolder {
         val toolbar = mainBinding.toolbar2
         when (controller.currentDestination?.id) {
             SettingsR.id.permissionSettingsFragment, SettingsR.id.triggerSettingsFragment,
-            SettingsR.id.passwordLengthEditorFragment, SettingsR.id.duressPasswordEditorFragment -> {
-                toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
-                toolbar.setNavigationContentDescription(androidx.navigation.ui.R.string.nav_app_bar_navigate_up_description)
-                toolbar.setNavigationOnClickListener { controller.navigateUp() }
-            }
+            SettingsR.id.passwordLengthEditorFragment, SettingsR.id.duressPasswordEditorFragment -> setupToolbarUp()
             else -> {
                 toolbar.navigationIcon = null
                 toolbar.setNavigationOnClickListener(null)
             }
+        }
+    }
+
+    private fun setupToolbarUp() {
+        with(mainBinding.toolbar2) {
+            setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material)
+            setNavigationContentDescription(androidx.navigation.ui.R.string.nav_app_bar_navigate_up_description)
+            setNavigationOnClickListener { controller.navigateUp() }
         }
     }
 

@@ -264,21 +264,45 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:paddingVertical="@dimen/margin_normal"
-                            android:text="@string/select_data_destruction" />
+                            android:text="@string/configure_destruction_actions" />
 
-                        <com.bakasoft.setupwizard.presentation.views.WizardItem
-                            android:id="@+id/selectData"
+                        <TextView
+                            android:id="@+id/destruction_action_required"
+                            style="?attr/textAppearanceBodyMedium"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="@dimen/margin_normal">
-
-                        </com.bakasoft.setupwizard.presentation.views.WizardItem>
+                            android:layout_marginBottom="@dimen/margin_normal"
+                            android:gravity="center_horizontal"
+                            android:text="@string/configure_at_least_one_action"
+                            android:textColor="?attr/colorError"
+                            android:visibility="gone" />
 
                         <com.bakasoft.setupwizard.presentation.views.WizardItem
-                            android:id="@+id/activate_data_destruction"
+                            android:id="@+id/profile_deletion"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            app:settingsText="@string/activate_data_destruction" />
+                            android:layout_marginBottom="@dimen/margin_normal"
+                            app:settingsText="@string/wizard_profile_deletion" />
+
+                        <com.bakasoft.setupwizard.presentation.views.WizardItem
+                            android:id="@+id/device_wipe"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/margin_normal"
+                            app:settingsText="@string/wizard_device_wipe" />
+
+                        <com.bakasoft.setupwizard.presentation.views.WizardItem
+                            android:id="@+id/root_commands"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/margin_normal"
+                            app:settingsText="@string/wizard_root_commands" />
+
+                        <com.bakasoft.setupwizard.presentation.views.WizardItem
+                            android:id="@+id/file_deletion"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            app:settingsText="@string/wizard_file_deletion" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/destroy_data_help"

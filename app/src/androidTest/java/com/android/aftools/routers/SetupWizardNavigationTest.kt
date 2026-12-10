@@ -90,6 +90,33 @@ class SetupWizardNavigationTest {
         assertEquals(WizardR.id.setupProtectionConfirmationFragment, controller.currentDestination?.id)
     }
 
+    @Test
+    fun actionSettingsReturnDirectlyToTheSameWizard() = onMain {
+        val controller = createController()
+        controller.navigate(WizardR.id.wizardGraph)
+        val wizard = controller.currentBackStackEntry
+
+        // Check the actual destination and the next Back entry for each wizard action.
+        val destinations = listOf(
+            R.id.profilesFragment to router::openProfiles,
+            SettingsR.id.dataDestructionSettingsFragment to router::openDataDestructionSettings,
+            R.id.rootFragment to router::openRoot,
+            R.id.setupFilesFragment to router::openFiles
+        )
+        for ((destination, open) in destinations) {
+            open(controller)
+            open(controller)
+            assertEquals(destination, controller.currentDestination?.id)
+            assertSame(wizard, controller.previousBackStackEntry)
+            assertTrue(controller.popBackStack())
+            assertSame(wizard, controller.currentBackStackEntry)
+
+            open(controller)
+            assertTrue(controller.navigateUp())
+            assertSame(wizard, controller.currentBackStackEntry)
+        }
+    }
+
     private fun createController(previous: NavController? = null): NavController =
         NavController(instrumentation.targetContext).apply {
             navigatorProvider.addNavigator(FragmentDestinationNavigator())

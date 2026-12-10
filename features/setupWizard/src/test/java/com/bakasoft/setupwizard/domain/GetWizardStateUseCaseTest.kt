@@ -261,6 +261,18 @@ class GetWizardStateUseCaseTest {
     }
 
     @Test
+    fun shizukuAloneDoesNotGrantWipePermission() = runBlocking {
+        val repository = FakeWizardRepository().apply {
+            permissions.value = Permissions(isShizuku = true)
+            settings.value = settings.value.copy(wipe = true)
+        }
+
+        val state = repository.wizardState()
+        assertEquals(PermissionsState.NOT_ENOUGH, state.permissionsState)
+        assertTrue(state.protectionFixActive)
+    }
+
+    @Test
     fun grantedAdminRightsStillRequireTestOnlyForSelfRemoval() = runBlocking {
         val repository = FakeWizardRepository().apply {
             isTestOnly = false

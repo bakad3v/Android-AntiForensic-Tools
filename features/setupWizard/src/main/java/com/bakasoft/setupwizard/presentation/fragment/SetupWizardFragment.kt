@@ -86,10 +86,10 @@ class SetupWizardFragment: Fragment() {
                     is SetupWizardState.Data -> {
                         showLoading(false)
                         setupColors(state.dataMap)
-                        setupClickListeners(state.dataSelected)
+                        setupDestructionHelp(state.dataSelected)
                         binding.renderTriggerItems(state)
                         binding.setupProtectionAutomatically.isEnabled = state.protectionFixActive
-                        setupButtonTexts(state.dataMap, state.dataSelected, state.permissionsState)
+                        setupButtonTexts(state.dataMap, state.permissionsState)
                         setupAppState(state.state)
                     }
                 }
@@ -145,7 +145,7 @@ class SetupWizardFragment: Fragment() {
     }
 
     private fun setupButtonTexts(map: EnumMap<WizardElement, SettingsElementState>,
-                                 dataSelected: DataSelected, permissionsState: PermissionsState) {
+                                 permissionsState: PermissionsState) {
         with(binding) {
             val appVersionSettings = map.getOrDefault(WizardElement.CORRECT_APP_VERSION,
                 SettingsElementState.UNKNOW)
@@ -195,54 +195,18 @@ class SetupWizardFragment: Fragment() {
                 SettingsElementState.RECOMMENDED ->
                     disableLogs.setText(requireContext().getString(R.string.not_enough_rights_to_check_logs))
             }
-
-            when(dataSelected) {
-                DataSelected.PROFILES -> {
-                    selectData.setText(requireContext().getString(R.string.profile_deletion_selected))
-                }
-                DataSelected.FILES-> {
-                    selectData.setText(requireContext().getString(R.string.files_deletion_selected))
-                }
-                DataSelected.WIPE -> {
-                    selectData.setText(requireContext().getString(R.string.wipe_data_selected))
-                }
-                DataSelected.ROOT -> {
-                    selectData.setText(requireContext().getString(R.string.root_selected))
-                }
-                DataSelected.NONE ->  {
-                    selectData.setText(requireContext().getString(R.string.select_data))
-                }
-            }
         }
     }
 
-    private fun setupClickListeners(dataSelected: DataSelected) {
-        with(binding) {
-            val link = when (dataSelected) {
-                DataSelected.NONE, DataSelected.PROFILES -> PROFILES_DESTRUCTION_HELP
-                DataSelected.WIPE -> DATA_DESTRUCTION_HELP
-                DataSelected.FILES -> FILES_DESTRUCTION_HELP
-                DataSelected.ROOT -> ROOT_COMMANDS_HELP
-            }
-            destroyDataHelp.setOnClickListener {
-                openLink(link)
-            }
-            selectData.setOnClickListener {
-                when(dataSelected) {
-                    DataSelected.NONE, DataSelected.PROFILES -> setupWizardRouter.openProfiles(findNavController())
-                    DataSelected.WIPE -> setupWizardRouter.openDataDestructionSettings(findNavController())
-                    DataSelected.FILES -> setupWizardRouter.openFiles(findNavController())
-                    DataSelected.ROOT -> setupWizardRouter.openRoot(findNavController())
-                }
-            }
-            activateDataDestruction.setOnClickListener {
-                when(dataSelected) {
-                    DataSelected.NONE, DataSelected.PROFILES -> setupWizardRouter.openProfiles(findNavController())
-                    DataSelected.WIPE -> setupWizardRouter.openDataDestructionSettings(findNavController())
-                    DataSelected.FILES -> setupWizardRouter.openFiles(findNavController())
-                    DataSelected.ROOT -> setupWizardRouter.openRoot(findNavController())
-                }
-            }
+    private fun setupDestructionHelp(dataSelected: DataSelected) {
+        val link = when (dataSelected) {
+            DataSelected.NONE, DataSelected.PROFILES -> PROFILES_DESTRUCTION_HELP
+            DataSelected.WIPE -> DATA_DESTRUCTION_HELP
+            DataSelected.FILES -> FILES_DESTRUCTION_HELP
+            DataSelected.ROOT -> ROOT_COMMANDS_HELP
+        }
+        binding.destroyDataHelp.setOnClickListener {
+            openLink(link)
         }
     }
 
@@ -266,10 +230,12 @@ class SetupWizardFragment: Fragment() {
                 SettingsElementState.UNKNOW))
             runTrim.setState(dataMap.getOrDefault(WizardElement.ACTIVATE_TRIM,
                 SettingsElementState.UNKNOW))
-            selectData.setState(dataMap.getOrDefault(WizardElement.SELECT_DATA,
-                SettingsElementState.UNKNOW))
-            activateDataDestruction.setState(dataMap.getOrDefault(WizardElement.ACTIVATE_DESTRUCTION,
-                SettingsElementState.UNKNOW))
+            profileDeletion.setState(dataMap.getValue(WizardElement.PROFILE_DELETION))
+            deviceWipe.setState(dataMap.getValue(WizardElement.DEVICE_WIPE))
+            rootCommands.setState(dataMap.getValue(WizardElement.ROOT_COMMANDS))
+            fileDeletion.setState(dataMap.getValue(WizardElement.FILE_DELETION))
+            destructionActionRequired.isVisible =
+                dataMap.getValue(WizardElement.DESTRUCTION_ACTION_REQUIRED) == SettingsElementState.REQUIRED
         }
     }
 
@@ -299,6 +265,19 @@ class SetupWizardFragment: Fragment() {
             triggerOnPasswordLength.setOnClickListener(openTriggerSettings)
             triggerOnButton.setOnClickListener(openTriggerSettings)
             triggerOnBruteforce.setOnClickListener(openTriggerSettings)
+            // Each action stays reachable regardless of the other actions' readiness.
+            profileDeletion.setOnClickListener {
+                setupWizardRouter.openProfiles(findNavController())
+            }
+            deviceWipe.setOnClickListener {
+                setupWizardRouter.openDataDestructionSettings(findNavController())
+            }
+            rootCommands.setOnClickListener {
+                setupWizardRouter.openRoot(findNavController())
+            }
+            fileDeletion.setOnClickListener {
+                setupWizardRouter.openFiles(findNavController())
+            }
             setupProtectionAutomatically.setOnClickListener {
                 findNavController().navigate(R.id.action_setupWizardFragment_to_setupProtectionConfirmationFragment)
             }

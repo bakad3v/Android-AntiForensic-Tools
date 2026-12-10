@@ -11,4 +11,10 @@
     <string name="trigger_on_usb_connection">Spuštění při připojení USB</string>
     <string name="reboot_on_usb_selected">Připojení USB je nastaveno pouze na restart</string>
     <string name="legacy_way_of_click_detection">Detekce stisků používá starší metodu sledování tlačítka napájení</string>
+    <string name="configure_destruction_actions">3. Nastavte mazání dat</string>
+    <string name="configure_at_least_one_action">Nastavte a povolte alespoň jednu akci.</string>
+    <string name="wizard_profile_deletion">Mazání profilů</string>
+    <string name="wizard_device_wipe">Vymazání zařízení</string>
+    <string name="wizard_root_commands">Příkazy root</string>
+    <string name="wizard_file_deletion">Mazání souborů</string>
 </resources>

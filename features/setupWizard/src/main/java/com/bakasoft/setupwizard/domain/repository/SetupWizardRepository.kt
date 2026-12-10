@@ -1,5 +1,6 @@
 package com.bakasoft.setupwizard.domain.repository
 
+import com.bakasoft.setupwizard.domain.entities.FileDeletionTargets
 import com.sonozaki.entities.AppLatestVersion
 import com.sonozaki.entities.BruteforceSettings
 import com.sonozaki.entities.ButtonSettings
@@ -13,7 +14,7 @@ import kotlinx.coroutines.flow.Flow
 interface SetupWizardRepository {
     val permissions: Flow<Permissions>
     val settings: Flow<Settings>
-    val filesSelected: Flow<Boolean>
+    val fileDeletionTargets: Flow<FileDeletionTargets>
     val profilesSelected: Flow<Boolean>
     val usbSettings: Flow<UsbSettings>
     val buttonSettings: Flow<ButtonSettings>

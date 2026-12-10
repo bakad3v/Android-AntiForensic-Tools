@@ -43,7 +43,8 @@
         android:name="com.sonozaki.settings.presentation.fragments.AboutSettingsFragment" />
     <fragment
         android:id="@+id/dataDestructionSettingsFragment"
-        android:name="com.sonozaki.settings.presentation.fragments.DataDestructionSettingsFragment" />
+        android:name="com.sonozaki.settings.presentation.fragments.DataDestructionSettingsFragment"
+        app:route="settings/data-destruction" />
     <fragment
         android:id="@+id/multiuserSettingsFragment"
         android:name="com.sonozaki.settings.presentation.fragments.MultiuserSettingsFragment" />

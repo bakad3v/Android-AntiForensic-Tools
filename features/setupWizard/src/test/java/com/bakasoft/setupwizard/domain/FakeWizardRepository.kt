@@ -1,5 +1,6 @@
 package com.bakasoft.setupwizard.domain
 
+import com.bakasoft.setupwizard.domain.entities.FileDeletionTargets
 import com.bakasoft.setupwizard.domain.repository.SetupWizardRepository
 import com.sonozaki.entities.AppLatestVersion
 import com.sonozaki.entities.BruteforceSettings
@@ -14,7 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 internal class FakeWizardRepository : SetupWizardRepository {
     override val settings = MutableStateFlow(Settings(serviceWorking = true))
     override val permissions = MutableStateFlow(Permissions(isRoot = true))
-    override val filesSelected = MutableStateFlow(false)
+    override val fileDeletionTargets = MutableStateFlow(FileDeletionTargets.NONE)
     override val profilesSelected = MutableStateFlow(false)
     override val usbSettings = MutableStateFlow(UsbSettings.DO_NOTHING)
     override val buttonSettings = MutableStateFlow(ButtonSettings())
