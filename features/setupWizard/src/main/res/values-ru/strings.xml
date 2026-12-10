@@ -14,7 +14,7 @@
     <string name="configure_destruction_actions">3. Настройте удаление данных</string>
     <string name="configure_at_least_one_action">Настройте и включите хотя бы одно действие.</string>
     <string name="wizard_profile_deletion">Удаление профилей</string>
-    <string name="wizard_device_wipe">Сброс устройства</string>
-    <string name="wizard_root_commands">Команды root</string>
-    <string name="wizard_file_deletion">Удаление файлов</string>
+    <string name="wizard_device_wipe">Стереть данные устройства/текущего пользователя</string>
+    <string name="wizard_root_commands">Команды root (невозможно проанализировать)</string>
+    <string name="wizard_file_deletion">Удаление файлов (не рекомендуется)</string>
 </resources>

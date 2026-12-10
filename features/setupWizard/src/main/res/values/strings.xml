@@ -19,9 +19,9 @@
     <string name="configure_destruction_actions">3. Set up data destruction</string>
     <string name="configure_at_least_one_action">Configure and enable at least one action.</string>
     <string name="wizard_profile_deletion">Profile deletion</string>
-    <string name="wizard_device_wipe">Device wipe</string>
-    <string name="wizard_root_commands">Root commands</string>
-    <string name="wizard_file_deletion">File deletion</string>
+    <string name="wizard_device_wipe">Wipe device/current user data</string>
+    <string name="wizard_root_commands">Root commands (can\'t be analyzed)</string>
+    <string name="wizard_file_deletion">File deletion (not recommended)</string>
     <string name="setup_antiforensic_protection">4. Set up antiforensic protection</string>
     <string name="enable_self_destruction">Enable app self-destruction</string>
     <string name="enable_app_hidding">Enable app hiding</string>

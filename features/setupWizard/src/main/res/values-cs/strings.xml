@@ -14,7 +14,7 @@
     <string name="configure_destruction_actions">3. Nastavte mazání dat</string>
     <string name="configure_at_least_one_action">Nastavte a povolte alespoň jednu akci.</string>
     <string name="wizard_profile_deletion">Mazání profilů</string>
-    <string name="wizard_device_wipe">Vymazání zařízení</string>
-    <string name="wizard_root_commands">Příkazy root</string>
-    <string name="wizard_file_deletion">Mazání souborů</string>
+    <string name="wizard_device_wipe">Vymazat zařízení/data aktuálního uživatele</string>
+    <string name="wizard_root_commands">Příkazy root (nelze analyzovat)</string>
+    <string name="wizard_file_deletion">Mazání souborů (nedoporučuje se)</string>
 </resources>

@@ -14,7 +14,7 @@
     <string name="configure_destruction_actions">3. Configura el borrado de datos</string>
     <string name="configure_at_least_one_action">Configura y activa al menos una acción.</string>
     <string name="wizard_profile_deletion">Eliminación de perfiles</string>
-    <string name="wizard_device_wipe">Borrado del dispositivo</string>
-    <string name="wizard_root_commands">Comandos root</string>
-    <string name="wizard_file_deletion">Eliminación de archivos</string>
+    <string name="wizard_device_wipe">Borrar el dispositivo/los datos del usuario actual</string>
+    <string name="wizard_root_commands">Comandos root (no se pueden analizar)</string>
+    <string name="wizard_file_deletion">Eliminación de archivos (no recomendada)</string>
 </resources>
