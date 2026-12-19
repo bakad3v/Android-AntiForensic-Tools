@@ -7,10 +7,6 @@
     <fragment
         android:id="@+id/settingsFragment"
         android:name="com.sonozaki.settings.presentation.fragments.SettingsFragment">
-        <argument
-            android:name="settingsTarget"
-            android:defaultValue="root"
-            app:argType="string" />
         <action
             android:id="@+id/action_settingsFragment_to_aboutSettingsFragment"
             app:destination="@id/aboutSettingsFragment"
@@ -47,11 +43,12 @@
         app:route="settings/data-destruction" />
     <fragment
         android:id="@+id/multiuserSettingsFragment"
-        android:name="com.sonozaki.settings.presentation.fragments.MultiuserSettingsFragment" />
+        android:name="com.sonozaki.settings.presentation.fragments.MultiuserSettingsFragment"
+        app:route="settings/multiuser" />
     <fragment
         android:id="@+id/permanentSettingsFragment"
-        android:name="com.sonozaki.settings.presentation.fragments.NoticeableSettingsFragment" />
-    <!-- Internal routes let the wizard open these pages after the password screen. -->
+        android:name="com.sonozaki.settings.presentation.fragments.NoticeableSettingsFragment"
+        app:route="settings/permanent" />
     <fragment
         android:id="@+id/permissionSettingsFragment"
         android:name="com.sonozaki.settings.presentation.fragments.PermissionSettingsFragment"
@@ -78,5 +75,6 @@
         android:name="com.sonozaki.settings.presentation.fragments.UISettingsFragment" />
     <fragment
         android:id="@+id/notificationSettingsFragment"
-        android:name="com.sonozaki.settings.presentation.fragments.NotificationSettingsFragment" />
+        android:name="com.sonozaki.settings.presentation.fragments.NotificationSettingsFragment"
+        app:route="settings/notifications" />
 </navigation>

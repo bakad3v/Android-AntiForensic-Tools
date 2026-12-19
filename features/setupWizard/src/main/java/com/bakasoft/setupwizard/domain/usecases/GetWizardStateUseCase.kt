@@ -19,6 +19,7 @@ import com.sonozaki.utils.isDuressPasswordTriggerSupported
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import java.util.EnumMap
 import javax.inject.Inject
 
@@ -42,7 +43,8 @@ class GetWizardStateUseCase @Inject constructor(
         )
         val protection = combine(
             repository.deviceProtectionSettings,
-            repository.appLatestData,
+            // combine waits for every source. Show local settings while the version is unknown.
+            repository.appLatestData.onStart { emit(null) },
             repository.adminBruteforceWarningDisabled,
             ::ProtectionChecks
         )

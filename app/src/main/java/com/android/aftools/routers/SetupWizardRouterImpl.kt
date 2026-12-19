@@ -1,6 +1,5 @@
 package com.android.aftools.routers
 
-import androidx.core.os.bundleOf
 import androidx.navigation.NavController
 import com.android.aftools.R
 import com.bakasoft.setupwizard.R as WizardR
@@ -14,7 +13,7 @@ class SetupWizardRouterImpl @Inject constructor(): SetupWizardRouter {
     }
 
     override fun openSettings(navController: NavController) {
-        openSettings(navController, SettingsNavigationTarget.ROOT)
+        navController.navigateFromWizard { navigate(R.id.settingsGraph) }
     }
 
     override fun openDataDestructionSettings(navController: NavController) {
@@ -30,15 +29,15 @@ class SetupWizardRouterImpl @Inject constructor(): SetupWizardRouter {
     }
 
     override fun openPermanentSettings(navController: NavController) {
-        openSettings(navController, SettingsNavigationTarget.PERMANENT)
+        navController.navigateFromWizard { navigate(SettingsNavigationTarget.PERMANENT_ROUTE) }
     }
 
     override fun openNotificationSettings(navController: NavController) {
-        openSettings(navController, SettingsNavigationTarget.NOTIFICATIONS)
+        navController.navigateFromWizard { navigate(SettingsNavigationTarget.NOTIFICATIONS_ROUTE) }
     }
 
     override fun openMultiuserSettings(navController: NavController) {
-        openSettings(navController, SettingsNavigationTarget.MULTIUSER)
+        navController.navigateFromWizard { navigate(SettingsNavigationTarget.MULTIUSER_ROUTE) }
     }
 
     private inline fun NavController.navigateFromWizard(open: NavController.() -> Unit) {
@@ -46,13 +45,6 @@ class SetupWizardRouterImpl @Inject constructor(): SetupWizardRouter {
         if (currentDestination?.id == WizardR.id.setupWizardFragment) {
             open()
         }
-    }
-
-    private fun openSettings(navController: NavController, target: String) {
-        navController.navigate(
-            R.id.settingsGraph,
-            bundleOf(SettingsNavigationTarget.ARGUMENT_NAME to target)
-        )
     }
 
     override fun openProfiles(navController: NavController) {

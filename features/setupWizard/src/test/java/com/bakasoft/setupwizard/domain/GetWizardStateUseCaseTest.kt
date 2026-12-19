@@ -16,6 +16,7 @@ import com.bakasoft.setupwizard.domain.entities.WizardElement.TRIGGER_ON_PASSWOR
 import com.bakasoft.setupwizard.domain.entities.WizardElement.TRIGGER_ON_PASSWORD_LENGTH
 import com.bakasoft.setupwizard.domain.entities.WizardElement.TRIGGER_ON_USB
 import com.bakasoft.setupwizard.domain.usecases.GetWizardStateUseCase
+import com.sonozaki.entities.AppLatestVersion
 import com.sonozaki.entities.BruteforceDetectingMethod
 import com.sonozaki.entities.BruteforceSettings
 import com.sonozaki.entities.ButtonSettings
@@ -38,6 +39,24 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GetWizardStateUseCaseTest {
+    @Test
+    fun wizardLoadsBeforeVersionCheckAndUpdatesWhenItFinishes() = runBlocking {
+        val repository = FakeWizardRepository()
+        val versions = withTimeout(5_000) {
+            GetWizardStateUseCase(repository)(sdkInt = 35)
+                .map { it.dataMap.getValue(WizardElement.CORRECT_APP_VERSION) }
+                .distinctUntilChanged()
+                .onEach {
+                    if (it == SettingsElementState.UNKNOW) {
+                        repository.appLatestData.emit(AppLatestVersion("", "", false, true, "2.0.4"))
+                    }
+                }
+                .take(2)
+                .toList()
+        }
+        assertEquals(listOf(SettingsElementState.UNKNOW, OK), versions)
+    }
+
     @Test
     fun triggerStatesFollowTheWizardRules() = runBlocking {
         checkTriggers("none", REQUIRED, REQUIRED, REQUIRED, REQUIRED, REQUIRED)

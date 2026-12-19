@@ -91,13 +91,19 @@ class SetupWizardNavigationTest {
     }
 
     @Test
-    fun actionSettingsReturnDirectlyToTheSameWizard() = onMain {
+    fun wizardDestinationsReturnDirectlyToTheSameWizard() = onMain {
         val controller = createController()
         controller.navigate(WizardR.id.wizardGraph)
         val wizard = controller.currentBackStackEntry
 
         // Check the actual destination and the next Back entry for each wizard action.
         val destinations = listOf(
+            SettingsR.id.settingsFragment to router::openSettings,
+            SettingsR.id.permanentSettingsFragment to router::openPermanentSettings,
+            SettingsR.id.notificationSettingsFragment to router::openNotificationSettings,
+            SettingsR.id.multiuserSettingsFragment to router::openMultiuserSettings,
+            SettingsR.id.permissionSettingsFragment to router::openPermissionSettings,
+            SettingsR.id.triggerSettingsFragment to router::openTriggerSettings,
             R.id.profilesFragment to router::openProfiles,
             SettingsR.id.dataDestructionSettingsFragment to router::openDataDestructionSettings,
             R.id.rootFragment to router::openRoot,
