@@ -275,7 +275,7 @@ class TriggerSettingsVM @Inject constructor(
         )
     }
 
-    fun requestDuressPasswordTriggerEnable() {
+    fun requestDuressPasswordTriggerEnable(enabled: Boolean) {
         updateDuressPasswordTrigger {
             if (!isDuressPasswordTriggerSupported() || !settingsRepository.settings.first().serviceWorking) {
                 return@updateDuressPasswordTrigger
@@ -283,13 +283,9 @@ class TriggerSettingsVM @Inject constructor(
             // The editor explains the consequences when setting a password for the first time.
             if (!settingsRepository.duressPasswordConfigured.first()) {
                 requestDuressPassword.send(Unit)
-            } else {
-                showQuestionDialogSuspend(
-                    title = UIText.StringResource(R.string.run_on_password),
-                    message = UIText.StringResource(R.string.run_on_password_long),
-                    requestKey = RUN_ON_PASSWORD_DIALOG
-                )
+                return@updateDuressPasswordTrigger
             }
+            setRunOnDuressUseCase(enabled)
         }
     }
 

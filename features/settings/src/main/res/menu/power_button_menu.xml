@@ -2,8 +2,9 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/do_nothing_power"
         android:title="@string/do_nothing" />
-    <item android:id="@+id/on_power_clicks_legacy"
-        android:title="@string/run_on_power_clicks_legacy" />
     <item android:id="@+id/on_power_clicks_superuser"
         android:title="@string/run_on_power_clicks_superuser" />
+    <item android:id="@+id/on_power_clicks_legacy"
+        android:title="@string/run_on_power_clicks_legacy" />
+
 </menu>

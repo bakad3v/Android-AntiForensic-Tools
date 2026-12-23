@@ -110,9 +110,9 @@
     <string name="run_on_connection">Destroy data on connection</string>
     <string name="run_on_usb_connection_long">The app will start destroying data when a USB device or USB accessory is connected. Connecting the device to a computer in charging-only mode will also be counted. Don\'t forget to disable this option if you want to connect any USB device without risking data loss! Requires the accessibility service to be running.</string>
     <string name="bruteforce_defense">Brute-force defense</string>
-    <string name="bruteforce_defence_long">After reaching the maximum number of wrong password attempts (default: 10), the app will start destroying your data. Requires device admin rights.</string>
-    <string name="password_attempts_number">Select the number of consecutive wrong password attempts required to start data clearing. Enabling this option will protect the device against brute-force attacks. Default: 10</string>
-    <string name="change_button_latency">Change button latency (usual mode)</string>
+    <string name="bruteforce_defence_long">Once the maximum number of failed password attempts on the device\'s lock screen is reached (default: 10), the app will trigger data deletion. Requires device administrator privileges.</string>
+    <string name="password_attempts_number">Select the number of consecutive failed password attempts on the device\'s lock screen before data deletion is triggered. This feature helps protect your data against brute-force attacks. Default: 10.</string>
+    <string name="change_button_latency">Change button latency (legacy mode)</string>
     <string name="button_latency_long">Set the maximum latency between clicks in a sequence (in milliseconds) for usual mode. Default: 1500 ms.</string>
     <string name="change_button_latency_root">Change button latency (root mode)</string>
     <string name="button_latency_long_root">Set the maximum latency between clicks in a sequence (in milliseconds) for root mode. Default: 500 ms.</string>
@@ -124,10 +124,10 @@
 <p>In legacy mode, the app counts screen on/off state changes caused by those clicks rather than button clicks directly. There is a delay between a click and the screen state change, and additional clicks made during this delay will not be counted. Therefore, you should not click too fast; that\'s why the default max delay between clicks for this mode is high. <strong>This method is prone to false positives and false negatives.</strong></p>
 <p>Requires the accessibility service.</p>]]></string>
     <string name="reboot_on_usb">Reboot on USB connection?</string>
-    <string name="reboot_on_usb_long">If you activate this option, the device will reboot on USB connection, entering BFU mode and making it more difficult to compromise the device. Requires root or Dhizuku.</string>
+    <string name="reboot_on_usb_long">Enabling this option will automatically reboot the device upon USB connection, returning it to the Before First Unlock (BFU) state and making unauthorized access to your data more difficult. Requires root or Dhizuku access.</string>
     <string name="grant_root_rights">Do you want to grant root rights?</string>
-    <string name="warning_root_rights"><![CDATA[<p>The app needs root rights to perform the most restricted operations reliably — for example, to silently uninstall itself.</p>
-<p><strong>Warning: granting root rights makes data destruction much more stealthy, but unlocking the bootloader and rooting your device can make it <a target="_blank" rel="noopener noreferrer" href="https://madaidans-insecurities.github.io/android.html#rooting">less secure</a> against attacks by advanced hackers. If you think you may be targeted by such attackers or you don\'t need stealthy deletion, do not grant root permissions. If, however, you are mainly concerned about searches of your device and an obvious deletion could put you in danger, you may grant root privileges and configure the app to delete data stealthily.</strong></p>]]></string>
+    <string name="warning_root_rights"><![CDATA[<p>The app requires root privileges to reliably perform highly privileged operations, such as silently uninstalling itself.</p>
+<p><strong>Root privileges can make data deletion less noticeable. However, rooting your device can weaken its security against sophisticated attackers, particularly if the bootloader remains unlocked.</strong></p>]]></string>
     <string name="disabling_admin_failed">Disabling admin rights failed</string>
     <string name="disable_root_long">Open your root manager to revoke root rights for this app</string>
     <string name="disable_root">Disable root rights</string>
@@ -173,8 +173,8 @@
     <string name="move_to_bfu_long">When locked, the device waits for some time for you to unlock it. If you don\'t unlock it, the device will reboot. That will move the device into BFU mode and remove encryption keys from memory, making your device safer.</string>
     <string name="auto_move_to_bfu">Move device to BFU on lock</string>
     <string name="disable_multiuser_ui_automatically_dialog">Disable multiuser UI automatically</string>
-    <string name="disable_multiuser_ui_automatically_on_boot_long">The UI for switching users will be disabled automatically on device boot. This prevents discovery of your profiles via the pull-down settings menu.</string>
-    <string name="disable_multiuser_ui_automatically_on_lock_long">The UI for switching users will be disabled automatically when the screen locks. This prevents discovery of your profiles via the pull-down settings menu.</string>
+    <string name="disable_multiuser_ui_automatically_on_boot_long">The system user switcher will be automatically disabled on boot. This prevents your profiles from being discovered via the Quick Settings panel. To switch between profiles, use the built-in user menu in this app.</string>
+    <string name="disable_multiuser_ui_automatically_on_lock_long">The UI for switching users will be disabled automatically when the screen locks. This prevents your profiles from being discovered via the Quick Settings panel. To switch between profiles, use the built-in user menu in this app.</string>
     <string name="root_and_owner_android9_acessibility">Requires root/Shizuku/Dhizuku, accessibility service, Android 9+</string>
     <string name="root_and_shizuku_and_dhizuku_accessibility">Requires root, Shizuku, or Dhizuku + accessibility service</string>
     <string name="please_install_testonly_version">Test-only app version available!</string>
@@ -203,9 +203,9 @@
     <string name="change_volume_button_latency">Change volume button latency</string>
     <string name="button_volume_latency_long">Set the maximum latency between clicks in a sequence (in milliseconds) for the volume button. Default: 500 ms.</string>
     <string name="destroy_on_button_volume_up_title">Destroy data on volume up button clicks?</string>
-    <string name="destroy_on_button_volume_up_long">If you activate this option, pressing the phone\'s volume up button a certain number of times in a row will delete the data. Requires the accessibility service.</string>
+    <string name="destroy_on_button_volume_up_long">If you activate this option, pressing the phone\'s volume up button a certain number of times in a row will start the data destruction. Requires the accessibility service.</string>
     <string name="destroy_on_button_volume_down_title">Destroy data on volume down button clicks?</string>
-    <string name="destroy_on_button_volume_down_long">If you activate this option, pressing the phone\'s volume down button a certain number of times in a row will delete the data. Requires the accessibility service.</string>
+    <string name="destroy_on_button_volume_down_long">If you activate this option, pressing the phone\'s volume down button a certain number of times in a row will start the data destruction. Requires the accessibility service.</string>
     <string name="legacy_settings">Legacy settings</string>
     <string name="set_logs_status">Set logs status</string>
     <string name="set_developer_settings_status">Set developer settings status</string>
@@ -222,7 +222,7 @@
     <string name="buttons_settings">Buttons settings</string>
     <string name="data_destruction_settings">Data destruction settings</string>
     <string name="questionable_settings">Questionable settings</string>
-    <string name="permanent_settings_long">These settings will change device behavior in ways an adversary might notice. This may make an attacker suspect you used Android AntiForensic Tools. For each setting in this section (except Legacy and Questionable), instructions are provided on how to reproduce the same setting manually. We recommend memorizing them and repeating them to an attacker if questioned.</string>
+    <string name="permanent_settings_long">These settings alter device behavior in ways an adversary may notice, potentially revealing your use of Android AntiForensic Tools.\n\nFor each setting in this section (except those marked as Legacy or Questionable), instructions are provided on how to reproduce the same behavior manually. We recommend familiarizing yourself with these instructions so you can explain the settings if questioned.</string>
     <string name="permissions_setting">Permissions settings</string>
     <string name="permanent_settings">Noticeable settings</string>
     <string name="how_to_disable_logs">How to disable logs</string>
@@ -263,7 +263,7 @@
     <string name="root_shizuku_and_owner">Requires root, Shizuku, or Dhizuku</string>
     <string name="notification_hiding">Notifications hiding (deprecated)</string>
     <string name="enable_notification_hiding">Enable notifications hiding?</string>
-    <string name="enable_notification_hiding_long">Do you want to hide android system notification about accessibility service usage? This notification can reveal to the enemy the presence of Android Antiforensic Tools on your device</string>
+    <string name="enable_notification_hiding_long">Do you want to hide android system notification about accessibility service usage? This notification can reveal to the adversary the presence of Android Antiforensic Tools on your device.</string>
     <string name="faq">FAQ</string>
     <string name="password_doesnt_work">Duress password doesn\'t work?</string>
     <string name="password_faq"><![CDATA[

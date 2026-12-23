@@ -10,12 +10,12 @@
     <string name="apply">Confirm action</string>
     <string name="want_to_clear">Do you want to clear the entire list of files?</string>
     <string name="enable_files_deletion">Enable deletion</string>
-    <string name="enable_deletion_long"><![CDATA[<p>If you activate triggers, the selected files will be deleted.</p>\n<p><strong>Important: File deletion doesn\’t work in BFU mode. If you enter the duress password in BFU mode, file deletion will start after the phone is unlocked. If you set up the app to destroy itself, it will do so only after all files have been deleted. That’s why it is recommended to avoid using this mode and instead delete the profile with your secret files if you can grant the app enough privileges.</strong></p>]]></string>
+    <string name="enable_deletion_long"><![CDATA[<p>When a trigger fires, the selected files will be deleted./p>\n<p><strong>Important: File deletion is unavailable in BFU mode. If a trigger fires in BFU mode, deletion will begin only after the device is unlocked. If self-uninstallation is enabled, the app will uninstall itself only after file deletion is complete. For this reason, we recommend deleting the entire profile containing sensitive files instead, if the app has sufficient privileges.</strong></p>]]></string>
     <string name="file">File: %1$s</string>
     <string name="changePriority">Change file priority</string>
     <string name="about_file_title">About file</string>
     <string name="fileDetails"><![CDATA[<p>Name: %1$s</p><p>Priority: %2$s</p><p>Size: %3$s</p>]]></string>
-    <string name="long_help_files"><![CDATA[<p>You can select files to be deleted after entering the fake password here. In this menu, you can only choose files that <strong>do not require root permissions for deletion</strong>.</p>\n<p>To add a new file or folder, tap the <strong>+</strong> button.</p>\n<p>You can delete a file from the list, clear the list, or edit a file’s priority. Files with higher priority (higher number) are deleted first. Don’t forget to enable file deletion by tapping the enable icon in the top bar!</p>]]></string>
+    <string name="long_help_files"><![CDATA[<p>Here you can select files and folders to be deleted when a trigger fires. Only files and folders that can be deleted without root privileges can be selected.</p>\n<p>Tap the + button to add a file or folder.</p>\n<p>You can remove items from the list, clear the list, or change deletion priorities. Items with higher priority values are deleted first.</p>\n<p>Don\'t forget to enable file deletion by tapping the enable icon in the top bar!</p>]]></string>
     <string name="file_removal_unsuccessfull">File not removed</string>
     <string name="folder_removal_unsuccessful">Folder not removed</string>
     <string name="access_denied">You denied access to files. This may cause some issues.</string>

@@ -116,11 +116,7 @@ class TriggerSettingsFragment: AbstractSettingsFragment() {
                 viewModel.duressPasswordTriggerEnabled.value,
                 this
             )
-            if (checked) {
-                viewModel.requestDuressPasswordTriggerEnable()
-            } else {
-                viewModel.setRunOnDuressPassword(false)
-            }
+            viewModel.requestDuressPasswordTriggerEnable(checked)
         }
     }
 
