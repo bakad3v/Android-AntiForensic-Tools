@@ -214,6 +214,7 @@
     <string name="enable_logs">Enable logs</string>
     <string name="disable_logs_long">Logs are enabled. Do you want to disable them? Disabling logs will prevent an adversary from using log data to recover a history of destructive actions.</string>
     <string name="enable_logs_long">Logs are disabled. Do you want to enable them?</string>
+    <string name="log_settings_change_failed">Could not change logging settings</string>
     <string name="disable_developer_settings">Disable developer settings</string>
     <string name="enable_developer_settings">Enable developer settings</string>
     <string name="disable_developer_settings_long">Developer settings are enabled. Do you want to hide them?</string>

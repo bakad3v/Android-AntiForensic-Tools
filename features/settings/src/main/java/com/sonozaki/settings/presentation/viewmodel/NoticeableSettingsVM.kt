@@ -251,7 +251,15 @@ class NoticeableSettingsVM @Inject constructor(
 
     fun setLogsStatus(enable: Boolean) {
         viewModelScope.launch {
-            setLogsStatusUseCase(enable)
+            try {
+                setLogsStatusUseCase(enable)
+            } catch (e: SuperUserException) {
+                // Show the command or readback failure through the existing settings dialog.
+                showInfoDialogSuspend(
+                    title = UIText.StringResource(R.string.log_settings_change_failed),
+                    message = e.messageForLogs
+                )
+            }
         }
     }
 

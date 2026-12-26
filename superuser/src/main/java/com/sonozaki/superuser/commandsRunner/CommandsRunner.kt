@@ -16,6 +16,7 @@ import com.sonozaki.superuser.superuser.SuperUser
 import com.sonozaki.superuser.superuser.SuperUserException
 import com.sonozaki.utils.UIText
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okio.BufferedSource
 import okio.buffer
@@ -28,6 +29,7 @@ abstract class CommandsRunner(private val context: Context,
     private val userManager: UserManager,
     private val deviceAdmin: ComponentName): SuperUser {
     abstract suspend fun runCommand(command: String): CommandResult
+    private val logSettingsStatus = LogSettingsStatus(::runCommand)
 
     override suspend fun activateDeviceAdmin() = withContext(coroutineDispatcher) {
         val dpm = context.getSystemService(DevicePolicyManager::class.java)
@@ -219,16 +221,7 @@ abstract class CommandsRunner(private val context: Context,
             }
         }
 
-    override suspend fun getLogsStatus(): Boolean {
-        val resultData = runCommand("getprop persist.log.tag").output
-        if (resultData.isEmpty()) {
-            throw SuperUserException(
-                DATA_NOT_FOUND,
-                UIText.StringResource(R.string.data_not_found)
-            )
-        }
-        return !resultData.first().startsWith("S")
-    }
+    override suspend fun getLogsStatus(): Boolean = logSettingsStatus.areEnabled()
 
     override suspend fun getDeveloperSettingsStatus(): Boolean {
         return try {
@@ -243,14 +236,17 @@ abstract class CommandsRunner(private val context: Context,
 
     override suspend fun changeLogsStatus(enable: Boolean) {
         if (enable) {
-            runCommand("setprop persist.log.tag \"\"")
+            runCommand("setprop $LOG_TAG_PROPERTY \"\"")
         } else {
             runCommand("setprop persist.logd.logpersistd \"\"")
             runCommand("setprop persist.logd.logpersistd.buffer \"\"")
             runCommand("setprop logd.logpersistd \"\"")
             runCommand("setprop logd.logpersistd.buffer \"\"")
-            runCommand("setprop persist.log.tag Settings")
+            runCommand("setprop $LOG_TAG_PROPERTY Settings")
             runCommand("setprop persist.logd.size 65536")
+            // A successful write can be reverted asynchronously by another service.
+            delay(LOG_SETTINGS_READBACK_DELAY_MS)
+            logSettingsStatus.checkDisabled()
         }
     }
 
@@ -324,6 +320,6 @@ abstract class CommandsRunner(private val context: Context,
         private const val PRIMARY_USER_LOGOUT = "You can't logout from primary user"
         private const val NUMBER_NOT_RECOGNISED = "Number not recognised"
 
-        private const val DATA_NOT_FOUND = "Data not found"
+        private const val LOG_SETTINGS_READBACK_DELAY_MS = 250L
     }
 }

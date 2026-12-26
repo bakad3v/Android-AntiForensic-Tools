@@ -9,6 +9,9 @@
     <string name="cant_logout_from_primary_user">You can\'t logout from primary user</string>
     <string name="not_enough_rights">App have not enough rights</string>
     <string name="data_not_found">Data not found</string>
+    <string name="logs_not_disabled">Android did not retain the requested logging setting.</string>
+    <string name="logs_not_disabled_with_lsposed"><![CDATA[<p>Could not disable system logs on this device. LSPosed was detected, and its watchdog can reset Android\'s logging settings.</p>
+<p>You can switch to another Xposed framework, such as <a href="https://github.com/JingMatrix/Vector">Vector</a>.</p>]]></string>
     <string name="shizuku_not_initialized">Shizuku not initialized</string>
     <string name="shizuku_failure">Shizuku command failed: %1$s</string>
 </resources>
