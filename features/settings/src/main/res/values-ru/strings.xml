@@ -1,3 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="magisk_settings">Настройки Magisk</string>
+    <string name="magisk_app_logs">Логи Magisk для приложения</string>
+    <string name="magisk_app_notifications">Уведомления Magisk для приложения</string>
+    <string name="magisk_change_logs">Откройте Magisk, выберите это приложение в разделе «Суперпользователь» и измените настройку логов.</string>
+    <string name="magisk_change_notifications">Откройте Magisk, выберите это приложение в разделе «Суперпользователь» и измените настройку уведомлений.</string>
+    <string name="magisk_clear_app_logs">Для этого приложения были обнаружены логи Magisk. Пожалуйста, нажмите сюда чтобы очистите их</string>
+    <string name="magisk_no_app_logs">Для приложения нет логов</string>
+    <string name="magisk_checking_logs">Проверяем логи Magisk…</string>
+    <string name="magisk_logs_unavailable">Логи Magisk недоступны</string>
+    <string name="magisk_settings_unavailable">Не удалось прочитать настройки приложения в Magisk. Проверьте, что Magisk установлен и приложению выдан root-доступ.</string>
+    <string name="magisk_clear_logs_confirmation">Логи Magisk могут раскрыть существование приложения даже после его удаления. Нажмите ОК, чтобы очистить логи Magisk. Вы можете очистить логи и вручную - для этого открой Magisk и очистите журнал суперпользователя.</string>
+    <string name="magisk_launch_error">Не удалось открыть приложение Magisk.</string>
+</resources>

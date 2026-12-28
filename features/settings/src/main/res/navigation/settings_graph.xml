@@ -29,6 +29,9 @@
             android:id="@+id/action_settingsFragment_to_permissionSettingsFragment"
             app:destination="@id/permissionSettingsFragment" />
         <action
+            android:id="@+id/action_settingsFragment_to_magiskSettingsFragment"
+            app:destination="@id/magiskSettingsFragment" />
+        <action
             android:id="@+id/action_settingsFragment_to_triggerSettingsFragment"
             app:destination="@id/triggerSettingsFragment" />
         <action
@@ -53,6 +56,9 @@
     <fragment
         android:id="@+id/permissionSettingsFragment"
         android:name="com.sonozaki.settings.presentation.fragments.PermissionSettingsFragment" />
+    <fragment
+        android:id="@+id/magiskSettingsFragment"
+        android:name="com.sonozaki.settings.presentation.fragments.MagiskSettingsFragment" />
     <fragment
         android:id="@+id/triggerSettingsFragment"
         android:name="com.sonozaki.settings.presentation.fragments.TriggerSettingsFragment" />

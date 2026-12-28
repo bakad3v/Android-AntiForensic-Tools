@@ -356,6 +356,30 @@ class ShizukuManager @Inject constructor(
         runAdbCommandImmediately("pm uninstall $packageName")
     }
 
+    override suspend fun changeMagiskLogsStatus(value: Boolean) {
+        throw SuperUserException(NOT_ENOUGH_RIGHTS, UIText.StringResource(R.string.not_enough_rights))
+    }
+
+    override suspend fun changeMagiskNotificationsStatus(value: Boolean) {
+        throw SuperUserException(NOT_ENOUGH_RIGHTS, UIText.StringResource(R.string.not_enough_rights))
+    }
+
+    override suspend fun deleteMagiskLogs() {
+        throw SuperUserException(NOT_ENOUGH_RIGHTS, UIText.StringResource(R.string.not_enough_rights))
+    }
+
+    override suspend fun getMagiskLogsStatus(): Boolean {
+        throw SuperUserException(NOT_ENOUGH_RIGHTS, UIText.StringResource(R.string.not_enough_rights))
+    }
+
+    override suspend fun getMagiskNotificationsStatus(): Boolean {
+        throw SuperUserException(NOT_ENOUGH_RIGHTS, UIText.StringResource(R.string.not_enough_rights))
+    }
+
+    override suspend fun checkMagickLogsExistence(): Boolean {
+        throw SuperUserException(NOT_ENOUGH_RIGHTS, UIText.StringResource(R.string.not_enough_rights))
+    }
+
     companion object {
         private const val SHIZUKU_PERMISSION_REQUEST_ID = 18
         private const val NOT_ENOUGH_RIGHTS = "App doesn't have necessary rights"

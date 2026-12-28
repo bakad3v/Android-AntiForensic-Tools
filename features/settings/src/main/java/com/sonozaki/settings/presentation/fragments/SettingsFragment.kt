@@ -78,6 +78,9 @@ class SettingsFragment: AbstractSettingsFragment() {
             permissionsSettings.setOnClickListener {
                 navController.navigate(R.id.action_settingsFragment_to_permissionSettingsFragment)
             }
+            magiskSettings.setOnClickListener {
+                navController.navigate(R.id.action_settingsFragment_to_magiskSettingsFragment)
+            }
             triggersSettings.setOnClickListener {
                 navController.navigate(R.id.action_settingsFragment_to_triggerSettingsFragment)
             }

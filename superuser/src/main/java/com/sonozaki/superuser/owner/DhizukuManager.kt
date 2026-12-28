@@ -282,6 +282,31 @@ class DhizukuManager @Inject constructor(
         throw SuperUserException(NOT_ENOUGH_RIGHTS, UIText.StringResource(R.string.not_enough_rights))
     }
 
+    override suspend fun changeMagiskLogsStatus(value: Boolean) {
+        throw SuperUserException(NOT_ENOUGH_RIGHTS, UIText.StringResource(R.string.not_enough_rights))
+
+    }
+
+    override suspend fun changeMagiskNotificationsStatus(value: Boolean) {
+        throw SuperUserException(NOT_ENOUGH_RIGHTS, UIText.StringResource(R.string.not_enough_rights))
+    }
+
+    override suspend fun deleteMagiskLogs() {
+        throw SuperUserException(NOT_ENOUGH_RIGHTS, UIText.StringResource(R.string.not_enough_rights))
+    }
+
+    override suspend fun getMagiskLogsStatus(): Boolean {
+        throw SuperUserException(NOT_ENOUGH_RIGHTS, UIText.StringResource(R.string.not_enough_rights))
+    }
+
+    override suspend fun getMagiskNotificationsStatus(): Boolean {
+        throw SuperUserException(NOT_ENOUGH_RIGHTS, UIText.StringResource(R.string.not_enough_rights))
+    }
+
+    override suspend fun checkMagickLogsExistence(): Boolean {
+        throw SuperUserException(NOT_ENOUGH_RIGHTS, UIText.StringResource(R.string.not_enough_rights))
+    }
+
     override suspend fun setSwitchUserRestriction(status: Boolean) = withContext(coroutineDispatcher) {
         if (VERSION.SDK_INT < Build.VERSION_CODES.P)
             throw SuperUserException(
