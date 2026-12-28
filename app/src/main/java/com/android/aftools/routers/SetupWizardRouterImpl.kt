@@ -40,6 +40,10 @@ class SetupWizardRouterImpl @Inject constructor(): SetupWizardRouter {
         openSettings(navController, SettingsNavigationTarget.MULTIUSER)
     }
 
+    override fun openMagiskSettings(navController: NavController) {
+        openSettings(navController, SettingsNavigationTarget.MAGISK)
+    }
+
     private fun openSettings(navController: NavController, target: String) {
         navController.navigate(
             R.id.settingsGraph,

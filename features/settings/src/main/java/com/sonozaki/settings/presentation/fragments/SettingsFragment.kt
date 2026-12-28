@@ -110,6 +110,8 @@ class SettingsFragment: AbstractSettingsFragment() {
                 R.id.action_settingsFragment_to_notificationSettingsFragment
             SettingsNavigationTarget.MULTIUSER ->
                 R.id.action_settingsFragment_to_multiuserSettingsFragment
+            SettingsNavigationTarget.MAGISK ->
+                R.id.action_settingsFragment_to_magiskSettingsFragment
             else -> null
         }
 

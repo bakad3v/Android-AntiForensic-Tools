@@ -14,4 +14,5 @@ interface SetupWizardRouter {
     fun openProfiles(navController: NavController)
     fun openFiles(navController: NavController)
     fun openRoot(navController: NavController)
+    fun openMagiskSettings(navController: NavController)
 }
