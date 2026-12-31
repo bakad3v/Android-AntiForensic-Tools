@@ -2,12 +2,16 @@ package com.sonozaki.superuser.root
 
 import android.content.ComponentName
 import android.content.Context
+import android.os.Process
 import android.os.UserManager
 import com.sonozaki.resources.IO_DISPATCHER
 import com.sonozaki.superuser.R
 import com.sonozaki.superuser.commandsRunner.CommandResult
 import com.sonozaki.superuser.commandsRunner.CommandsRunner
 import com.sonozaki.superuser.domain.usecases.SetRootInactiveUseCase
+import com.sonozaki.superuser.magisk.magiskClearLogsCommand
+import com.sonozaki.superuser.magisk.magiskReadLogsCommand
+import com.sonozaki.superuser.magisk.magiskSqliteCommand
 import com.sonozaki.superuser.mapper.CommandResultMapper
 import com.sonozaki.superuser.mapper.ProfilesMapper
 import com.sonozaki.superuser.superuser.SuperUserException
@@ -37,6 +41,7 @@ class Root @Inject constructor(
     private var isShellChecked = false
     private var shellCommand = "su"
 
+    @Synchronized
     private fun checkShell() {
         if (isShellChecked) {
             return
@@ -125,6 +130,29 @@ class Root @Inject constructor(
         } catch (_: IOException) {
             false
         }
+    }
+
+    override suspend fun checkMagickLogsExistence(): Boolean =
+        runMagiskLogsCommand(::magiskReadLogsCommand).requireMagiskBoolean()
+
+    override suspend fun deleteMagiskLogs() {
+        runMagiskLogsCommand(::magiskClearLogsCommand)
+    }
+
+    override suspend fun runMagiskSqlite(query: String): CommandResult =
+        runMagiskCommand { suCommand -> magiskSqliteCommand(query, suCommand) }
+
+    private suspend fun runMagiskLogsCommand(
+        buildCommand: (apkPath: String, uid: Int, suCommand: String) -> String
+    ): CommandResult = runMagiskCommand { suCommand ->
+        buildCommand(context.applicationInfo.sourceDir, Process.myUid(), suCommand)
+    }
+
+    private suspend fun runMagiskCommand(
+        buildCommand: (suCommand: String) -> String
+    ): CommandResult = withContext(coroutineDispatcher) {
+        checkShell()
+        runCommand(buildCommand(shellCommand))
     }
 
     companion object {

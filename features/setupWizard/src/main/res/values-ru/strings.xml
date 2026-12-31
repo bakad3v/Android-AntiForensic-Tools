@@ -1,3 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="magisk_setup_failed_title">Не удалось применить настройки Magisk</string>
+    <string name="magisk_setup_failed_message">Часть настроек могла измениться. Проверьте доступ к root и повторите попытку.</string>
+    <string name="magisk_setup_open_permissions">Открыть настройки разрешений</string>
     </resources>

@@ -86,7 +86,7 @@ class SetupWizardFragment: Fragment() {
                         showLoading(false)
                         setupColors(state.dataMap)
                         setupClickListeners(state.dataSelected)
-                        setupWizards(state.triggersFixActive, state.protectionFixActive)
+                        setupWizards(state.triggersFixActive, state.protectionFixActive, state.isRoot)
                         setupButtonTexts(state.dataMap, state.dataSelected, state.permissionsState)
                         setupAppState(state.state)
                     }
@@ -253,7 +253,7 @@ class SetupWizardFragment: Fragment() {
         }
     }
 
-    private fun setupWizards(triggersFixActive: Boolean, protectionFixActive: Boolean) {
+    private fun setupWizards(triggersFixActive: Boolean, protectionFixActive: Boolean, magiskFixActive: Boolean) {
         with(binding) {
             setupTriggersAutomatically.isEnabled = triggersFixActive
             setupTriggersAutomatically.setOnClickListener {
@@ -262,6 +262,10 @@ class SetupWizardFragment: Fragment() {
             setupProtectionAutomatically.isEnabled = protectionFixActive
             setupProtectionAutomatically.setOnClickListener {
                 findNavController().navigate(R.id.action_setupWizardFragment_to_setupProtectionConfirmationFragment)
+            }
+            setupMagiskAutomatically.isEnabled = magiskFixActive
+            setupMagiskAutomatically.setOnClickListener {
+                findNavController().navigate(R.id.action_setupWizardFragment_to_setupMagiskConfirmationFragment)
             }
         }
     }
@@ -328,6 +332,12 @@ class SetupWizardFragment: Fragment() {
                 SettingsElementState.UNKNOW))
             activateDataDestruction.setState(dataMap.getOrDefault(WizardElement.ACTIVATE_DESTRUCTION,
                 SettingsElementState.UNKNOW))
+            clearMagiskLogs.setState(dataMap.getOrDefault(WizardElement.CLEAR_MAGISK_LOGS,
+                SettingsElementState.UNKNOW))
+            disableMagiskLogs.setState(dataMap.getOrDefault(WizardElement.DISABLE_MAGISK_LOGS,
+                SettingsElementState.UNKNOW))
+            disableMagiskNotifications.setState(dataMap.getOrDefault(WizardElement.DISABLE_MAGISK_NOTIFICATIONS,
+                SettingsElementState.UNKNOW))
         }
     }
 
@@ -379,6 +389,15 @@ class SetupWizardFragment: Fragment() {
             runTrim.setOnClickListener {
                 setupWizardRouter.openDataDestructionSettings(findNavController())
             }
+            clearMagiskLogs.setOnClickListener {
+                setupWizardRouter.openMagiskSettings(findNavController())
+            }
+            disableMagiskLogs.setOnClickListener {
+                setupWizardRouter.openMagiskSettings(findNavController())
+            }
+            disableMagiskNotifications.setOnClickListener {
+                setupWizardRouter.openMagiskSettings(findNavController())
+            }
         }
     }
 
@@ -395,6 +414,9 @@ class SetupWizardFragment: Fragment() {
             }
             protectionHelp.setOnClickListener {
                 openLink(ANTIFORENSIC_PROTECTION_HELP)
+            }
+            magiskHelp.setOnClickListener {
+                openLink(MAGISK_PROTECTION_HELP)
             }
         }
     }
@@ -421,6 +443,7 @@ class SetupWizardFragment: Fragment() {
         private const val TRIGGERS_HELP = "https://github.com/bakad3v/Android-AntiForensic-Tools/wiki/Triggers-settings"
         private const val ANTIFORENSIC_PROTECTION_HELP = "https://github.com/bakad3v/Android-AntiForensic-Tools/wiki/Data-destruction-settings"
         private const val NOTIFICATION_SETTINGS_HELP = "https://github.com/bakad3v/Android-AntiForensic-Tools/wiki/Notifications-hiding"
+        private const val MAGISK_PROTECTION_HELP = "https://github.com/bakad3v/Android-AntiForensic-Tools/wiki/Magisk-Settings"
     }
 
     override fun onDestroyView() {

@@ -10,4 +10,5 @@ object SettingsNavigationTarget {
     const val PERMANENT = "permanent"
     const val NOTIFICATIONS = "notifications"
     const val MULTIUSER = "multiuser"
+    const val MAGISK = "magisk"
 }

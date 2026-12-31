@@ -99,6 +99,12 @@ class GetWizardStateUseCase @Inject constructor(
 
             val disableSafeBootState = getDisableSafeBootState()
 
+            val disableMagikLogsState = getDisableMagiskLogsState()
+
+            val disableMagikNotificationsState = getDisableMagiskNotificationsState()
+
+            val magiskLogsExistenceState = getMagiskLogsExistStatus()
+
             val disableLogsState = getDisableLogsState(selectedData)
 
             val disableMultiuserUIState = getDisableMultiuserUIState(selectedData, profilesSelected, deviceProtectionSettings.multiuserUIProtection)
@@ -130,6 +136,9 @@ class GetWizardStateUseCase @Inject constructor(
                 put(WizardElement.DISABLE_LOGS, disableLogsState)
                 put(WizardElement.SETUP_MULTIUSER, disableMultiuserUIState)
                 put(WizardElement.ACTIVATE_TRIM, activateTrimState)
+                put(WizardElement.DISABLE_MAGISK_LOGS, disableMagikLogsState)
+                put(WizardElement.DISABLE_MAGISK_NOTIFICATIONS, disableMagikNotificationsState)
+                put(WizardElement.CLEAR_MAGISK_LOGS, magiskLogsExistenceState)
             }
 
             val appState = if (dataMap.containsValue(SettingsElementState.REQUIRED)) {
@@ -150,7 +159,8 @@ class GetWizardStateUseCase @Inject constructor(
                 showAdminBruteforceTestOnlyWarning = permissions.isAdmin
                         && settings.removeItself
                         && !repository.isTestOnly
-                        && !adminBruteforceWarningDisabled)
+                        && !adminBruteforceWarningDisabled,
+                isRoot = permissions.isRoot)
         }
     }
 
@@ -263,6 +273,40 @@ class GetWizardStateUseCase @Inject constructor(
         } catch (e: Exception) {
             SettingsElementState.RECOMMENDED
         }
+
+    private suspend fun getDisableMagiskLogsState(): SettingsElementState =
+        try {
+            if (superUserManager.getSuperUser().getMagiskLogsStatus()) {
+                SettingsElementState.REQUIRED
+            } else {
+                SettingsElementState.OK
+            }
+        } catch (e: Exception) {
+            SettingsElementState.UNKNOW
+        }
+
+    private suspend fun getDisableMagiskNotificationsState(): SettingsElementState =
+        try {
+            if (superUserManager.getSuperUser().getMagiskNotificationsStatus()) {
+                SettingsElementState.REQUIRED
+            } else {
+                SettingsElementState.OK
+            }
+        } catch (e: Exception) {
+            SettingsElementState.UNKNOW
+        }
+
+    private suspend fun getMagiskLogsExistStatus(): SettingsElementState =
+        try {
+            if (superUserManager.getSuperUser().checkMagickLogsExistence()) {
+                SettingsElementState.REQUIRED
+            } else {
+                SettingsElementState.OK
+            }
+        } catch (e: Exception) {
+            SettingsElementState.UNKNOW
+        }
+
 
     private fun getAppHidingState(
         selectedData: DataSelected,

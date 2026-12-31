@@ -247,4 +247,26 @@
     <string name="cant_activate_accessibility_service">Accessibility service doesn\'t work?</string>
     <string name="accessibility_service_faq"><![CDATA[The possible reasons are following:<br />1. You need to allow restricted settings in app settings. If it\'s possible for you, <b>just grant the application root or shizuku rights and try enabling accessibility service again</b>. Otherwise, try to activate accessibility service for this app, click on inactive app in the list of apps requiring accessibility service permission to see the warning dialog. After this unsuccessful attempt open Settings -&gt; Apps -&gt; this app -&gt; three dots in the top right corner -&gt;&nbsp;Allow Restricted Settings and enter your password. Now try to enable accessibility service again.<br />2. Toggle in this app lies to you and accessibility service isn\'t working. Just activate it again!<br />3. Device-specific issues. You can write about any device-specific issue on <a href=\"https://github.com/bakad3v/Android-AntiForensic-Tools/issues\">github issues</a>]]></string>
     <string name="open_app_settings">Open app settings</string>
+    <string name="magisk_settings">Magisk settings</string>
+    <string name="magisk_app_logs">Magisk logs for this app</string>
+    <string name="magisk_app_notifications">Magisk notifications for this app</string>
+    <string name="magisk_change_logs">Open Magisk, select this app under Superuser, and change its logging setting.</string>
+    <string name="magisk_change_notifications">Open Magisk, select this app under Superuser, and change its notification setting.</string>
+    <string name="magisk_clear_app_logs">There are some logs available for this app, please click to clear Magisk logs!</string>
+    <string name="magisk_no_app_logs">This app has no logs</string>
+    <string name="magisk_checking_logs">Checking Magisk logs…</string>
+    <string name="magisk_logs_unavailable">Magisk logs are unavailable</string>
+    <string name="magisk_settings_unavailable">Could not read the app’s Magisk settings. Check that Magisk is installed and this app has root access.</string>
+    <string name="magisk_clear_logs_confirmation">Magisk logs can reveal app existence after uninstallation. Click OK to clear Magisk logs. If you want to do that manually, you can open Magisk and clear the Superuser log yourself.</string>
+    <string name="magisk_launch_error">Could not open the Magisk app.</string>
+    <string name="failed_to_update_magisk_settings">Failed to update magisk settings</string>
+    <string name="clear_magisk_logs">Do you want to clear magisk logs?</string>
+    <string name="disable_magisk_logs">Do you want to disable Magisk logs?</string>
+    <string name="magisk_disable_logs_confirmation">Magisk logs can reveal app existence after uninstallation. Click OK to disable Magisk logs for this app. If you want to do that manually, you can open Magisk and disable logs for this app yourself.</string>
+    <string name="disable_magisk_notifications">Do you want to disable Magisk notifications?</string>
+    <string name="magisk_disable_notifications_confirmation">Magisk notifications can reveal the usage of root rights by the app to the adversary. Click OK to disable Magisk notifications for this app. If you want to do that manually, you can open Magisk and disable notifications for this app yourself.</string>
+    <string name="enable_magisk_logs">Do you want to enable Magisk logs?</string>
+    <string name="magisk_enable_logs_confirmation">Magisk logs can reveal app existence after uninstallation. Are you sure you want to enable Magisk logs for this app?</string>
+    <string name="enable_magisk_notifications">Do you want to enable Magisk notifications?</string>
+    <string name="magisk_enable_notifications_confirmation">Magisk notifications can reveal the usage of root rights by the app to the adversary. Are you sure you want to enable Magisk notifications for this app?</string>
 </resources>
