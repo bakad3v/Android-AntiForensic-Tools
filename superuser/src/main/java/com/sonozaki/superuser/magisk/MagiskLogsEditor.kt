@@ -9,6 +9,11 @@ private const val PER_USER_UID_RANGE = 100_000
 private const val LOG_UID_PREDICATE = "fromUid = ?"
 private const val LOG_EXISTS_QUERY = "SELECT EXISTS(SELECT 1 FROM logs WHERE $LOG_UID_PREDICATE)"
 private const val LOGS_DELETION_QUERY = "DELETE FROM logs WHERE $LOG_UID_PREDICATE"
+private const val SECURE_DELETE_QUERY = "PRAGMA secure_delete = ON;"
+private const val TRUNCATE_WAL_QUERY = "PRAGMA wal_checkpoint(TRUNCATE);"
+private const val CHECKPOINT_TIMEOUT_MILLIS = 5_000
+private const val CHECKPOINT_TRUNCATED = "0|0|0"
+private const val CHECKPOINT_NO_WAL = "0|-1|-1"
 
 private fun logDatabaseArgument(userId: Int): String =
     "/data/user_de/$userId/com.topjohnwu.magisk/databases/sulogs.db".asShellArgument()
@@ -49,13 +54,22 @@ internal fun magiskReadLogsCommand(apkPath: String, uid: Int, suCommand: String)
 }
 
 internal fun magiskClearLogsCommand(apkPath: String, uid: Int, suCommand: String): String {
-    val query = LOGS_DELETION_QUERY.replace("?", uid.toString()).asShellArgument()
+    val deletion = LOGS_DELETION_QUERY.replace("?", uid.toString())
+    val query = "$deletion; $TRUNCATE_WAL_QUERY".asShellArgument()
+    val secureDelete = SECURE_DELETE_QUERY.asShellArgument()
     val fallback = "/system/bin/app_process /system/bin ${MagiskLogsRemover::class.java.name} $uid \"${'$'}@\""
+    // Overwrite the deleted row content and keep the checkpoint result for the success check.
     val clearLogs = """
         for database in "${'$'}@"; do
             [ -f "${'$'}database" ] || continue
             command -v sqlite3 >/dev/null 2>&1 || exec $fallback
-            sqlite3 "${'$'}database" $query || exec $fallback
+            result=${'$'}(sqlite3 -batch -bail -init /dev/null -cmd '.timeout $CHECKPOINT_TIMEOUT_MILLIS' \
+                -cmd '.output /dev/null' -cmd $secureDelete -cmd '.output stdout' \
+                "${'$'}database" $query) || exec $fallback
+            case "${'$'}result" in
+                '$CHECKPOINT_TRUNCATED'|'$CHECKPOINT_NO_WAL') ;;
+                *) exec $fallback ;;
+            esac
         done
         echo 0
     """.trimIndent()
@@ -103,21 +117,38 @@ internal object MagiskLogsRemover {
     @JvmStatic
     fun main(args: Array<String>) {
         val uid = args.first().toInt()
-        for (path in args.drop(1)) {
-            clearLogs(File(path), uid)
+        // A busy reader in one profile should not prevent cleanup in another profile.
+        val busyDatabases = args.drop(1).filterNot { clearLogs(File(it), uid) }
+        if (busyDatabases.isNotEmpty()) {
+            val message = "Could not truncate the Magisk log WAL in ${busyDatabases.joinToString()}"
+            // The root command reports its standard output to the caller on failure.
+            println(message)
+            error(message)
         }
     }
 
-    private fun clearLogs(database: File, uid: Int) {
-        if (!database.isFile) return
-        SQLiteDatabase.openDatabase(
+    private fun clearLogs(database: File, uid: Int): Boolean {
+        if (!database.isFile) return true
+        return SQLiteDatabase.openDatabase(
             database.path,
             null,
             SQLiteDatabase.OPEN_READWRITE,
             // Preserve the database if opening it reports corruption.
             DatabaseErrorHandler { },
         ).use { db ->
-            db.delete("logs", LOG_UID_PREDICATE, arrayOf(uid.toString()))
+            // Pin secure_delete and the DELETE to the same pooled SQLite connection.
+            db.beginTransactionNonExclusive()
+            try {
+                db.compileStatement(SECURE_DELETE_QUERY).use { it.simpleQueryForLong() }
+                db.delete("logs", LOG_UID_PREDICATE, arrayOf(uid.toString()))
+                db.setTransactionSuccessful()
+            } finally {
+                db.endTransaction()
+            }
+            // A checkpoint requires a committed transaction and can report a busy reader.
+            db.compileStatement(TRUNCATE_WAL_QUERY).use { checkpoint ->
+                checkpoint.simpleQueryForLong() == 0L
+            }
         }
     }
 }
