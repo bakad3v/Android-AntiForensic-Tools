@@ -11,8 +11,7 @@ import com.anggrayudi.storage.extension.toBoolean
 import com.anggrayudi.storage.extension.toInt
 import com.sonozaki.entities.ProfileDomain
 import com.sonozaki.superuser.R
-import com.sonozaki.superuser.magisk.magiskClearLogsCommand
-import com.sonozaki.superuser.magisk.magiskReadLogsCommand
+import com.sonozaki.superuser.magisk.magiskSqliteCommand
 import com.sonozaki.superuser.mapper.ProfilesMapper
 import com.sonozaki.superuser.superuser.SuperUser
 import com.sonozaki.superuser.superuser.SuperUserException
@@ -273,7 +272,7 @@ abstract class CommandsRunner(private val context: Context,
                 WHEN 1 THEN ${uid % 100000} ELSE $uid END
             AND (until = 0 OR until > strftime('%s', 'now'))), 0) AS enabled;
         """.trimIndent().replace('\n', ' ')
-        return runCommand("magisk --sqlite \"$query\"").requireMagiskBoolean("enabled=")
+        return runMagiskSqlite(query).requireMagiskBoolean("enabled=")
     }
 
     private suspend fun changeMagiskPolicyFlag(column: String, value: Boolean) {
@@ -288,8 +287,11 @@ abstract class CommandsRunner(private val context: Context,
             ELSE $uid
             END;
         """.trimIndent().replace('\n', ' ')
-        runCommand("magisk --sqlite \"$query\"")
+        runMagiskSqlite(query)
     }
+
+    protected open suspend fun runMagiskSqlite(query: String): CommandResult =
+        runCommand(magiskSqliteCommand(query, suCommand = "su"))
 
     override suspend fun changeMagiskLogsStatus(value: Boolean) {
         changeMagiskPolicyFlag("logging", value)
@@ -299,23 +301,11 @@ abstract class CommandsRunner(private val context: Context,
         changeMagiskPolicyFlag("notification", value)
     }
 
-    override suspend fun checkMagickLogsExistence(): Boolean {
-        return runCommand(
-            magiskReadLogsCommand(context.applicationInfo.sourceDir, Process.myUid())
-        ).requireMagiskBoolean()
-    }
-
-    private fun CommandResult.requireMagiskBoolean(prefix: String = ""): Boolean =
+    protected fun CommandResult.requireMagiskBoolean(prefix: String = ""): Boolean =
         readMagiskBoolean(prefix) ?: throw SuperUserException(
             "Could not read Magisk status",
             UIText.StringResource(R.string.magisk_status_read_error)
         )
-
-    override suspend fun deleteMagiskLogs() {
-        runCommand(
-            magiskClearLogsCommand(context.applicationInfo.sourceDir, Process.myUid())
-        )
-    }
 
     override suspend fun enableDisplayPassword() {
         runCommand("settings put secure show_password_touch 1")
