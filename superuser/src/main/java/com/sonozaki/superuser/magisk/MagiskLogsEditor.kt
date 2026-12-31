@@ -5,8 +5,9 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.annotation.Keep
 import java.io.File
 
-private const val LOG_EXISTS_QUERY = "SELECT EXISTS(SELECT 1 FROM logs WHERE fromUid = ?)"
-private const val LOGS_DELETION_QUERY = "DELETE FROM logs WHERE fromUid = ?"
+private const val LOG_UID_PREDICATE = "fromUid = ?"
+private const val LOG_EXISTS_QUERY = "SELECT EXISTS(SELECT 1 FROM logs WHERE $LOG_UID_PREDICATE)"
+private const val LOGS_DELETION_QUERY = "DELETE FROM logs WHERE $LOG_UID_PREDICATE"
 
 private fun logDatabases(uid: Int): List<File> {
     val currentUser = uid / 100000
@@ -88,23 +89,22 @@ internal object MagiskLogsRemover {
     @JvmStatic
     fun main(args: Array<String>) {
         val uid = args.single().toInt()
-        logDatabases(uid).forEach { database ->
-            deleteLogs(database, uid)
-        }
+        clearLogs(logDatabases(uid), uid)
     }
 
-    private fun deleteLogs(database: File, uid: Int) {
-        SQLiteDatabase.openDatabase(
-            database.path,
-            null,
-            SQLiteDatabase.OPEN_READWRITE,
-            // The default handler can delete a corrupt database even when opened read-only.
-            DatabaseErrorHandler { },
-        ).use { db ->
-            db.rawQuery(
-                LOGS_DELETION_QUERY,
-                arrayOf(uid.toString()),
-            )
+    internal fun clearLogs(databases: List<File>, uid: Int) {
+        val selectionArgs = arrayOf(uid.toString())
+        for (database in databases) {
+            if (!database.isFile) continue
+            SQLiteDatabase.openDatabase(
+                database.path,
+                null,
+                SQLiteDatabase.OPEN_READWRITE,
+                // Preserve the database if opening it reports corruption.
+                DatabaseErrorHandler { },
+            ).use { db ->
+                db.delete("logs", LOG_UID_PREDICATE, selectionArgs)
+            }
         }
     }
 }

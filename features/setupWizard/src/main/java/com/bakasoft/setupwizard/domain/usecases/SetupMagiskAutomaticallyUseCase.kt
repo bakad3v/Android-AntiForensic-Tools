@@ -1,19 +1,18 @@
 package com.bakasoft.setupwizard.domain.usecases
 
+import com.sonozaki.superuser.superuser.SuperUser
 import com.sonozaki.superuser.superuser.SuperUserManager
 import javax.inject.Inject
 
-class SetupMagiskAutomaticallyUseCase @Inject constructor(
-    private val superUserManager: SuperUserManager
+class SetupMagiskAutomaticallyUseCase internal constructor(
+    private val getSuperUser: suspend () -> SuperUser
 ) {
-    suspend operator fun invoke(isRoot: Boolean) {
-        if (isRoot) {
-            try {
-                superUserManager.getSuperUser().changeMagiskLogsStatus(false)
-                superUserManager.getSuperUser().changeMagiskNotificationsStatus(false)
-                superUserManager.getSuperUser().deleteMagiskLogs()
-            } catch (e: Exception) {
-            }
-        }
+    @Inject constructor(superUserManager: SuperUserManager) : this(superUserManager::getSuperUser)
+
+    suspend operator fun invoke() {
+        val superUser = getSuperUser()
+        superUser.changeMagiskLogsStatus(false)
+        superUser.changeMagiskNotificationsStatus(false)
+        superUser.deleteMagiskLogs()
     }
 }

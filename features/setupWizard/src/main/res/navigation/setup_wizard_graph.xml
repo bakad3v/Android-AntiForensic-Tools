@@ -33,9 +33,5 @@
     </fragment>
     <fragment
         android:id="@+id/setupMagiskConfirmationFragment"
-        android:name="com.bakasoft.setupwizard.presentation.fragment.SetupMagiskConfirmationFragment">
-        <action
-            android:id="@+id/action_setupMagiskConfirmationFragment_to_setupWizardFragment"
-            app:destination="@id/setupWizardFragment" />
-    </fragment>
+        android:name="com.bakasoft.setupwizard.presentation.fragment.SetupMagiskConfirmationFragment" />
 </navigation>

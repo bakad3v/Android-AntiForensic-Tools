@@ -63,11 +63,14 @@
     <string name="admin_bruteforce_testonly_warning_title">Please pay attention</string>
     <string name="admin_bruteforce_testonly_warning_message"><![CDATA[<p>It seems like you\'re trying to enable self-destruction while both having admin rights and using the usual version of the app. This won\'t work well. Please follow the steps below:</p><p>1. Grant root or Shizuku permissions.</p><p>2. Open the Update Center and install the test-only version of the app.</p>]]></string>
     <string name="fix_magisk_settings">5. Fix Magisk settings</string>
+    <string name="magisk_setup_failed_title">Could not apply Magisk settings</string>
+    <string name="magisk_setup_failed_message">Some settings may already have changed. Check root access and try again.</string>
+    <string name="magisk_setup_open_permissions">Open permission settings</string>
     <string name="disable_magisk_logs_wz">Disable Magisk logs</string>
     <string name="disable_magisk_notifications_wz">Disable Magisk notifications</string>
     <string name="clear_magisk_logs_wz">Clear magisk logs</string>
     <string name="disable_magisk_logs_html"><![CDATA[<p>&bull; Disable Magisk logs</p>]]></string>
     <string name="disable_magisk_notifications_html"><![CDATA[<p>&bull; Disable Magisk notifications</p>]]></string>
-    <string name="clear_magisk_logs_html"><![CDATA[<p>&bull; Destroy itself after deleting your data</p>]]></string>
+    <string name="clear_magisk_logs_html"><![CDATA[<p>&bull; Clear this app’s Magisk logs</p>]]></string>
     <string name="magisk_settings_explnation"><![CDATA[<p>This is necessary to prevent the discovery of traces of app existence after uninstallation</p>]]></string>
 </resources>
