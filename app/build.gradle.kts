@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.kapt)
     alias(libs.plugins.serialization)
     alias(libs.plugins.hiltAndroid)
@@ -27,8 +26,8 @@ android {
         applicationId = "com.android.aftools"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "2.0.6"
+        versionCode = 15
+        versionName = "2.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -88,9 +87,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
 
   buildFeatures {
     buildConfig = true
@@ -116,6 +112,9 @@ dependencies {
     kapt(libs.hilt.compiler)
     kapt(libs.androidx.hilt.compiler)
     implementation(libs.hilt.work)
+    // The application implements Configuration.Provider. Compile against the
+    // same WorkManager API as the worker modules instead of Hilt's older one.
+    implementation(libs.workmanager)
 
     // Lifecycle and coroutines
     implementation(libs.lifecycle.livedata.ktx)
