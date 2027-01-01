@@ -15,6 +15,11 @@
         app:itemText="@string/permissions_setting">
     </com.sonozaki.settings.presentation.views.SettingsItemView>
     <com.sonozaki.settings.presentation.views.SettingsItemView
+        android:id="@+id/magisk_settings"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:itemText="@string/magisk_settings" />
+    <com.sonozaki.settings.presentation.views.SettingsItemView
         android:id="@+id/data_destruction_settings"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

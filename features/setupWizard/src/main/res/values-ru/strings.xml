@@ -17,4 +17,7 @@
     <string name="wizard_device_wipe">Стереть данные устройства/текущего пользователя</string>
     <string name="wizard_root_commands">Команды root (невозможно проанализировать)</string>
     <string name="wizard_file_deletion">Удаление файлов (не рекомендуется)</string>
+    <string name="magisk_setup_failed_title">Не удалось применить настройки Magisk</string>
+    <string name="magisk_setup_failed_message">Часть настроек могла измениться. Проверьте доступ к root и повторите попытку.</string>
+    <string name="magisk_setup_open_permissions">Открыть настройки разрешений</string>
 </resources>

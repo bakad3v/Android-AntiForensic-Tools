@@ -304,6 +304,47 @@ class DeviceAdmin @Inject constructor(
         )
     }
 
+    override suspend fun changeMagiskLogsStatus(value: Boolean) {
+        throw SuperUserException(
+            ADMIN_ERROR_TEXT,
+            UIText.StringResource(R.string.device_admin_error)
+        )    }
+
+    override suspend fun changeMagiskNotificationsStatus(value: Boolean) {
+        throw SuperUserException(
+            ADMIN_ERROR_TEXT,
+            UIText.StringResource(R.string.device_admin_error)
+        )
+    }
+
+    override suspend fun deleteMagiskLogs() {
+        throw SuperUserException(
+            ADMIN_ERROR_TEXT,
+            UIText.StringResource(R.string.device_admin_error)
+        )
+    }
+
+    override suspend fun getMagiskLogsStatus(): Boolean {
+        throw SuperUserException(
+            ADMIN_ERROR_TEXT,
+            UIText.StringResource(R.string.device_admin_error)
+        )
+    }
+
+    override suspend fun getMagiskNotificationsStatus(): Boolean {
+        throw SuperUserException(
+            ADMIN_ERROR_TEXT,
+            UIText.StringResource(R.string.device_admin_error)
+        )
+    }
+
+    override suspend fun checkMagickLogsExistence(): Boolean {
+        throw SuperUserException(
+            ADMIN_ERROR_TEXT,
+            UIText.StringResource(R.string.device_admin_error)
+        )
+    }
+
     companion object {
         private const val ADMIN_ERROR_TEXT =
             "Device admin rights are not enough to perform operations."

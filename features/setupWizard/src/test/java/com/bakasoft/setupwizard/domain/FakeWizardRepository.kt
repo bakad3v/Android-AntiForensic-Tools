@@ -37,6 +37,9 @@ internal class FakeWizardRepository : SetupWizardRepository {
     val appliedProtection = mutableSetOf<String>()
     override suspend fun getLogsStatus() = false
     override suspend fun getSafeBootStatus() = true
+    override suspend fun getMagiskLogsStatus() = false
+    override suspend fun getMagiskNotificationsStatus() = false
+    override suspend fun hasMagiskLogs() = false
     override suspend fun setSelfDestruction() { appliedProtection.add("self-destruction") }
     override suspend fun setAppHiding() { appliedProtection.add("app hiding") }
     override suspend fun disableLogs() { appliedProtection.add("logs") }

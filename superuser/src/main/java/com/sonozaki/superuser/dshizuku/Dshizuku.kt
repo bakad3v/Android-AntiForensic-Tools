@@ -280,6 +280,32 @@ class Dshizuku @Inject constructor(
         }
     }
 
+    override suspend fun changeMagiskLogsStatus(value: Boolean) {
+        throw SuperUserException(NO_ROOT_RIGHTS, UIText.StringResource(com.sonozaki.resources.R.string.no_root_rights))
+
+    }
+
+    override suspend fun changeMagiskNotificationsStatus(value: Boolean) {
+        throw SuperUserException(NO_ROOT_RIGHTS, UIText.StringResource(com.sonozaki.resources.R.string.no_root_rights))
+
+    }
+
+    override suspend fun deleteMagiskLogs() {
+        throw SuperUserException(NO_ROOT_RIGHTS, UIText.StringResource(com.sonozaki.resources.R.string.no_root_rights))
+    }
+
+    override suspend fun getMagiskLogsStatus(): Boolean {
+        throw SuperUserException(NO_ROOT_RIGHTS, UIText.StringResource(com.sonozaki.resources.R.string.no_root_rights))
+    }
+
+    override suspend fun getMagiskNotificationsStatus(): Boolean {
+        throw SuperUserException(NO_ROOT_RIGHTS, UIText.StringResource(com.sonozaki.resources.R.string.no_root_rights))
+    }
+
+    override suspend fun checkMagickLogsExistence(): Boolean {
+        throw SuperUserException(NO_ROOT_RIGHTS, UIText.StringResource(com.sonozaki.resources.R.string.no_root_rights))
+    }
+
     companion object {
         private const val NO_ROOT_RIGHTS = "App doesn't have root rights"
     }

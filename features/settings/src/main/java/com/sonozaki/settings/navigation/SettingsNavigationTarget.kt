@@ -8,4 +8,5 @@ object SettingsNavigationTarget {
     const val PERMANENT_ROUTE = "settings/permanent"
     const val NOTIFICATIONS_ROUTE = "settings/notifications"
     const val MULTIUSER_ROUTE = "settings/multiuser"
+    const val MAGISK_ROUTE = "settings/magisk"
 }

@@ -270,4 +270,32 @@ interface SuperUser {
      * Removes Restricted Settings dialog for this app
      */
     suspend fun removeAccessibilityServiceDialog()
+
+    /**
+     * Deletes all the past Magisk logs for this app
+     */
+    suspend fun deleteMagiskLogs()
+
+    /**
+     * Checks whether Magisk logs are enabled for this app
+     */
+    suspend fun getMagiskLogsStatus(): Boolean
+
+    /**
+     * Checks whether Magisk notifications are enabled for this app
+     */
+    suspend fun getMagiskNotificationsStatus(): Boolean
+
+    /**
+     * Checks whether Magisk logs exists for this app
+     */
+    suspend fun checkMagickLogsExistence(): Boolean
+    /**
+     * Changes Magisk logs settings for this app
+     */
+    suspend fun changeMagiskLogsStatus(value: Boolean)
+    /**
+     * Changes Magisk notifications settings for this app
+     */
+    suspend fun changeMagiskNotificationsStatus(value: Boolean)
 }

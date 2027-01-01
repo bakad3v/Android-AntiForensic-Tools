@@ -91,6 +91,21 @@ class SetupWizardNavigationTest {
     }
 
     @Test
+    fun permissionSettingsReturnDirectlyToMagiskConfirmation() = onMain {
+        val controller = createController()
+        controller.navigate(WizardR.id.wizardGraph)
+        controller.navigate(WizardR.id.action_setupWizardFragment_to_setupMagiskConfirmationFragment)
+        val confirmation = controller.currentBackStackEntry
+
+        router.openPermissionSettings(controller)
+        router.openPermissionSettings(controller)
+        assertEquals(SettingsR.id.permissionSettingsFragment, controller.currentDestination?.id)
+        assertSame(confirmation, controller.previousBackStackEntry)
+        assertTrue(controller.navigateUp())
+        assertSame(confirmation, controller.currentBackStackEntry)
+    }
+
+    @Test
     fun wizardDestinationsReturnDirectlyToTheSameWizard() = onMain {
         val controller = createController()
         controller.navigate(WizardR.id.wizardGraph)
@@ -103,6 +118,7 @@ class SetupWizardNavigationTest {
             SettingsR.id.notificationSettingsFragment to router::openNotificationSettings,
             SettingsR.id.multiuserSettingsFragment to router::openMultiuserSettings,
             SettingsR.id.permissionSettingsFragment to router::openPermissionSettings,
+            SettingsR.id.magiskSettingsFragment to router::openMagiskSettings,
             SettingsR.id.triggerSettingsFragment to router::openTriggerSettings,
             R.id.profilesFragment to router::openProfiles,
             SettingsR.id.dataDestructionSettingsFragment to router::openDataDestructionSettings,

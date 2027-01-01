@@ -11,6 +11,7 @@ import com.anggrayudi.storage.extension.toBoolean
 import com.anggrayudi.storage.extension.toInt
 import com.sonozaki.entities.ProfileDomain
 import com.sonozaki.superuser.R
+import com.sonozaki.superuser.magisk.magiskSqliteCommand
 import com.sonozaki.superuser.mapper.ProfilesMapper
 import com.sonozaki.superuser.superuser.SuperUser
 import com.sonozaki.superuser.superuser.SuperUserException
@@ -253,6 +254,54 @@ abstract class CommandsRunner(private val context: Context,
     override suspend fun changeDeveloperSettingsStatus(unlock: Boolean) {
         runCommand("settings put global ${Settings.Global.DEVELOPMENT_SETTINGS_ENABLED} ${unlock.toInt()}")
     }
+
+    override suspend fun getMagiskLogsStatus(): Boolean = getMagiskPolicyFlag("logging")
+
+    override suspend fun getMagiskNotificationsStatus(): Boolean = getMagiskPolicyFlag("notification")
+
+    private suspend fun getMagiskPolicyFlag(column: String): Boolean {
+        val uid = Process.myUid()
+        // Magisk keys owner-managed policies by app ID rather than the profile's full UID.
+        val query = """
+            SELECT COALESCE((SELECT $column <> 0 FROM policies
+            WHERE uid = CASE (SELECT value FROM settings WHERE key = 'multiuser_mode')
+                WHEN 1 THEN ${uid % 100000} ELSE $uid END
+            AND (until = 0 OR until > strftime('%s', 'now'))), 0) AS enabled;
+        """.trimIndent().replace('\n', ' ')
+        return runMagiskSqlite(query).requireMagiskBoolean("enabled=")
+    }
+
+    private suspend fun changeMagiskPolicyFlag(column: String, value: Boolean) {
+        val uid = Process.myUid()
+        // Magisk keys owner-managed policies by app ID rather than the profile's full UID.
+        val query = """
+            UPDATE policies
+            SET $column = ${value.toInt()}
+            WHERE uid = CASE
+                WHEN (SELECT value FROM settings WHERE key = 'multiuser_mode') = 1
+            THEN ${uid % 100000}
+            ELSE $uid
+            END;
+        """.trimIndent().replace('\n', ' ')
+        runMagiskSqlite(query)
+    }
+
+    protected open suspend fun runMagiskSqlite(query: String): CommandResult =
+        runCommand(magiskSqliteCommand(query, suCommand = "su"))
+
+    override suspend fun changeMagiskLogsStatus(value: Boolean) {
+        changeMagiskPolicyFlag("logging", value)
+    }
+
+    override suspend fun changeMagiskNotificationsStatus(value: Boolean) {
+        changeMagiskPolicyFlag("notification", value)
+    }
+
+    protected fun CommandResult.requireMagiskBoolean(prefix: String = ""): Boolean =
+        readMagiskBoolean(prefix) ?: throw SuperUserException(
+            "Could not read Magisk status",
+            UIText.StringResource(R.string.magisk_status_read_error)
+        )
 
     override suspend fun enableDisplayPassword() {
         runCommand("settings put secure show_password_touch 1")

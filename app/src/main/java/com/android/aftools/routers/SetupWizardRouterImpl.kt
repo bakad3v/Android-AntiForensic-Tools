@@ -21,7 +21,11 @@ class SetupWizardRouterImpl @Inject constructor(): SetupWizardRouter {
     }
 
     override fun openPermissionSettings(navController: NavController) {
-        navController.navigateFromWizard { navigate(SettingsNavigationTarget.PERMISSIONS_ROUTE) }
+        // The Magisk confirmation also offers to open permissions when root is unavailable.
+        when (navController.currentDestination?.id) {
+            WizardR.id.setupWizardFragment, WizardR.id.setupMagiskConfirmationFragment ->
+                navController.navigate(SettingsNavigationTarget.PERMISSIONS_ROUTE)
+        }
     }
 
     override fun openTriggerSettings(navController: NavController) {
@@ -38,6 +42,10 @@ class SetupWizardRouterImpl @Inject constructor(): SetupWizardRouter {
 
     override fun openMultiuserSettings(navController: NavController) {
         navController.navigateFromWizard { navigate(SettingsNavigationTarget.MULTIUSER_ROUTE) }
+    }
+
+    override fun openMagiskSettings(navController: NavController) {
+        navController.navigateFromWizard { navigate(SettingsNavigationTarget.MAGISK_ROUTE) }
     }
 
     private inline fun NavController.navigateFromWizard(open: NavController.() -> Unit) {

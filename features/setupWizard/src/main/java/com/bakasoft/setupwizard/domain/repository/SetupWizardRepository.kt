@@ -35,6 +35,9 @@ interface SetupWizardRepository {
 
     suspend fun getLogsStatus(): Boolean
     suspend fun getSafeBootStatus(): Boolean
+    suspend fun getMagiskLogsStatus(): Boolean
+    suspend fun getMagiskNotificationsStatus(): Boolean
+    suspend fun hasMagiskLogs(): Boolean
 
     suspend fun setSelfDestruction()
     suspend fun setAppHiding()

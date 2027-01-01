@@ -80,6 +80,12 @@ class GetWizardStateUseCase @Inject constructor(
 
             val disableSafeBootState = getDisableSafeBootState()
 
+            val disableMagiskLogsState = getMagiskState(repository::getMagiskLogsStatus)
+
+            val disableMagiskNotificationsState = getMagiskState(repository::getMagiskNotificationsStatus)
+
+            val magiskLogsExistenceState = getMagiskState(repository::hasMagiskLogs)
+
             val disableLogsState = getDisableLogsState(selectedData)
 
             val disableMultiuserUIState = getDisableMultiuserUIState(selectedData, profilesSelected, deviceProtectionSettings.multiuserUIProtection)
@@ -113,6 +119,9 @@ class GetWizardStateUseCase @Inject constructor(
                 put(WizardElement.DISABLE_LOGS, disableLogsState)
                 put(WizardElement.SETUP_MULTIUSER, disableMultiuserUIState)
                 put(WizardElement.ACTIVATE_TRIM, activateTrimState)
+                put(WizardElement.DISABLE_MAGISK_LOGS, disableMagiskLogsState)
+                put(WizardElement.DISABLE_MAGISK_NOTIFICATIONS, disableMagiskNotificationsState)
+                put(WizardElement.CLEAR_MAGISK_LOGS, magiskLogsExistenceState)
             }
 
             val appState = if (dataMap.containsValue(SettingsElementState.REQUIRED)) {
@@ -133,7 +142,8 @@ class GetWizardStateUseCase @Inject constructor(
                 showAdminBruteforceTestOnlyWarning = permissions.isAdmin
                         && settings.removeItself
                         && !repository.isTestOnly
-                        && !adminBruteforceWarningDisabled)
+                        && !adminBruteforceWarningDisabled,
+                isRoot = permissions.isRoot)
         }
     }
 
@@ -245,6 +255,19 @@ class GetWizardStateUseCase @Inject constructor(
             throw e
         } catch (e: Exception) {
             SettingsElementState.RECOMMENDED
+        }
+
+    private suspend fun getMagiskState(readStatus: suspend () -> Boolean): SettingsElementState =
+        try {
+            if (readStatus()) {
+                SettingsElementState.REQUIRED
+            } else {
+                SettingsElementState.OK
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            SettingsElementState.UNKNOW
         }
 
     private fun getAppHidingState(

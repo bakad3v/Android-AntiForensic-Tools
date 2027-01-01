@@ -118,6 +118,15 @@ class SetupWizardRepositoryAdapter @Inject constructor(
     override suspend fun getSafeBootStatus(): Boolean =
         superUserManager.getSuperUser().getSafeBootStatus()
 
+    override suspend fun getMagiskLogsStatus(): Boolean =
+        superUserManager.getSuperUser().getMagiskLogsStatus()
+
+    override suspend fun getMagiskNotificationsStatus(): Boolean =
+        superUserManager.getSuperUser().getMagiskNotificationsStatus()
+
+    override suspend fun hasMagiskLogs(): Boolean =
+        superUserManager.getSuperUser().checkMagickLogsExistence()
+
     override suspend fun setSelfDestruction() {
         settingsRepository.setRemoveItself(true)
     }

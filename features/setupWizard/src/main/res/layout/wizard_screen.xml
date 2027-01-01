@@ -408,6 +408,80 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/materialCardView6"
+                    style="?attr/materialCardViewFilledStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/margin_big"
+                    android:layout_marginTop="@dimen/margin_normal"
+                    android:layout_marginEnd="@dimen/margin_big"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/materialCardView5">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="@dimen/margin_normal">
+
+                        <TextView
+                            style="?attr/textAppearanceTitleMedium"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingVertical="@dimen/margin_normal"
+                            android:text="@string/fix_magisk_settings" />
+
+                        <com.bakasoft.setupwizard.presentation.views.WizardItem
+                            android:id="@+id/disable_magisk_logs"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/margin_normal"
+                            app:settingsText="@string/disable_magisk_logs_wz">
+
+                        </com.bakasoft.setupwizard.presentation.views.WizardItem>
+
+                        <com.bakasoft.setupwizard.presentation.views.WizardItem
+                            android:id="@+id/disable_magisk_notifications"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/margin_normal"
+                            app:settingsText="@string/disable_magisk_notifications_wz" />
+
+                        <com.bakasoft.setupwizard.presentation.views.WizardItem
+                            android:id="@+id/clear_magisk_logs"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="@dimen/margin_normal"
+                            app:settingsText="@string/clear_magisk_logs_wz"/>
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/magisk_help"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                app:icon="@drawable/baseline_help_24"
+                                android:drawableTint="?attr/colorPrimary"
+                                android:text="@string/help" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/setup_magisk_automatically"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                app:icon="@drawable/baseline_auto_fix_normal_24"
+                                android:text="@string/fix_automatically" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
                 <com.sonozaki.resources.HelpView
                     android:id="@+id/wizard_help"
                     android:layout_width="0dp"
@@ -417,7 +491,7 @@
                     android:layout_marginEnd="@dimen/margin_big"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/materialCardView5"
+                    app:layout_constraintTop_toBottomOf="@+id/materialCardView6"
                     app:helpTitle="@string/additional_recommendations"
                     app:showButton="false"
                     />

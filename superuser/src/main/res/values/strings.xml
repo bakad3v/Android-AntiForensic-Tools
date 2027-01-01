@@ -14,4 +14,5 @@
 <p>You can switch to another Xposed framework, such as <a href="https://github.com/JingMatrix/Vector">Vector</a>.</p>]]></string>
     <string name="shizuku_not_initialized">Shizuku not initialized</string>
     <string name="shizuku_failure">Shizuku command failed: %1$s</string>
+    <string name="magisk_status_read_error">Could not read Magisk status</string>
 </resources>

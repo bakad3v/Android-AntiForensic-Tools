@@ -17,5 +17,11 @@
         <action
             android:id="@+id/action_setupWizardFragment_to_setupProtectionConfirmationFragment"
             app:destination="@id/setupProtectionConfirmationFragment" />
+        <action
+            android:id="@+id/action_setupWizardFragment_to_setupMagiskConfirmationFragment"
+            app:destination="@id/setupMagiskConfirmationFragment" />
     </fragment>
+    <fragment
+        android:id="@+id/setupMagiskConfirmationFragment"
+        android:name="com.bakasoft.setupwizard.presentation.fragment.SetupMagiskConfirmationFragment" />
 </navigation>
