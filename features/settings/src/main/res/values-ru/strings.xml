@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="duress_password_saved_trigger_not_enabled">Пароль сохранён. Не удалось включить триггер.</string>
     <string name="magisk_settings">Настройки Magisk</string>
     <string name="magisk_app_logs">Логи Magisk для приложения</string>
     <string name="magisk_app_notifications">Уведомления Magisk для приложения</string>

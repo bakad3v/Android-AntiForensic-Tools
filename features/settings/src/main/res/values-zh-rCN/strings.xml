@@ -11,6 +11,7 @@
     <string name="duress_password_save_and_enable">保存并启用</string>
     <string name="duress_password_required">请输入 %1$d 至 %2$d 个字符，其中至少有一个非空白字符。</string>
     <string name="duress_password_save_failed">无法保存胁迫密码。请重试。</string>
+    <string name="duress_password_saved_trigger_not_enabled">密码已保存，但无法启用触发器。</string>
     <string name="duress_password_trigger_update_failed">无法更新胁迫密码触发器。</string>
     <string name="duress_password_trigger_description"><![CDATA[
         <p>启用此触发器后，在设备锁屏界面输入胁迫密码会启动已配置的数据清除操作。无障碍服务必须正在运行。</p>

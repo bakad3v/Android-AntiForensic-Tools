@@ -16,6 +16,11 @@ import com.sonozaki.entities.VolumeButtonTriggerOptions
 import kotlinx.coroutines.flow.Flow
 
 interface SettingsScreenRepository {
+    enum class DuressPasswordSaveResult {
+        SAVED,
+        TRIGGER_NOT_ENABLED
+    }
+
     val settings: Flow<Settings>
     val permissions: Flow<Permissions>
     val usbSettings: Flow<UsbSettings>
@@ -29,7 +34,7 @@ interface SettingsScreenRepository {
 
     suspend fun setPasswordLengthTriggerLength(length: Int, enableTrigger: Boolean)
     suspend fun setPasswordLengthTriggerEnabled(enabled: Boolean)
-    suspend fun setDuressPassword(password: CharArray, enableTrigger: Boolean)
+    suspend fun setDuressPassword(password: CharArray, enableTrigger: Boolean): DuressPasswordSaveResult
     suspend fun sendBroadcast(status: Boolean)
     suspend fun setClearItself(status: Boolean)
     suspend fun setClearData(status: Boolean)

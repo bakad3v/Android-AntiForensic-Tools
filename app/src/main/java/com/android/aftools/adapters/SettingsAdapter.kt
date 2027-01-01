@@ -23,11 +23,13 @@ import com.sonozaki.entities.UsbSettings
 import com.sonozaki.entities.VolumeButtonTriggerOptions
 import com.sonozaki.password.repository.PasswordManager
 import com.sonozaki.settings.domain.repository.SettingsScreenRepository
+import com.sonozaki.settings.domain.repository.SettingsScreenRepository.DuressPasswordSaveResult
 import com.sonozaki.utils.isDuressPasswordTriggerSupported
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.io.IOException
 import javax.inject.Inject
 
 class SettingsAdapter @Inject constructor(
@@ -154,17 +156,31 @@ class SettingsAdapter @Inject constructor(
         }
     }
 
-    override suspend fun setDuressPassword(password: CharArray, enableTrigger: Boolean) {
+    override suspend fun setDuressPassword(
+        password: CharArray,
+        enableTrigger: Boolean
+    ): DuressPasswordSaveResult {
         try {
-            duressSettingsMutex.withLock {
+            return duressSettingsMutex.withLock {
                 // An upgrade with no app password to copy can leave a stale enabled flag.
                 // Keep the first credential save from activating that flag.
                 if (!duressPasswordConfigured.first()) {
                     settingsRepository.setRunOnDuressPassword(false)
                 }
                 passwordManager.setDuressPassword(password)
-                if (enableTrigger && isDuressPasswordTriggerSupported()) {
-                    settingsRepository.setRunOnDuressPassword(true)
+                if (!enableTrigger) return@withLock DuressPasswordSaveResult.SAVED
+
+                // The password is already saved. Report activation separately if the service
+                // stopped during the save or reading or writing its setting failed.
+                try {
+                    if (!isDuressPasswordTriggerSupported() || !settingsRepository.settings.first().serviceWorking) {
+                        DuressPasswordSaveResult.TRIGGER_NOT_ENABLED
+                    } else {
+                        settingsRepository.setRunOnDuressPassword(true)
+                        DuressPasswordSaveResult.SAVED
+                    }
+                } catch (_: IOException) {
+                    DuressPasswordSaveResult.TRIGGER_NOT_ENABLED
                 }
             }
         } finally {

@@ -213,10 +213,11 @@ class MainActivity : AppCompatActivity(), ActivityStateHolder {
     }
 
     private fun setupSettingsBackOnLargeLayout() {
-        // The large layout has a permanent drawer. These settings pages still need an Up button.
+        // These settings pages still need an Up button to return to the wizard or settings.
         val toolbar = mainBinding.toolbar2
         when (controller.currentDestination?.id) {
             SettingsR.id.permissionSettingsFragment, SettingsR.id.triggerSettingsFragment,
+            SettingsR.id.multiuserSettingsFragment,
             SettingsR.id.passwordLengthEditorFragment, SettingsR.id.duressPasswordEditorFragment -> setupToolbarUp()
             else -> {
                 toolbar.navigationIcon = null

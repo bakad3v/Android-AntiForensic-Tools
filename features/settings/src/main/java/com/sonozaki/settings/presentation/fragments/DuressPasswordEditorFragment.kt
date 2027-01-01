@@ -65,11 +65,17 @@ class DuressPasswordEditorFragment : PasswordTriggerEditorFragment(
         viewLifecycleOwner.launchLifecycleAwareCoroutine {
             viewModel.state.collect { state ->
                 val saving = state == State.SAVING
+                // Keep the result visible until acknowledged without allowing another password write.
+                val editing = !saving && !state.passwordSaved
                 binding.duressPasswordLayout.isEnabled = !saving
-                binding.duressPasswordInput.isEnabled = !saving
-                binding.confirmDuressPassword.isEnabled = !saving
+                binding.duressPasswordInput.isEnabled = editing
+                binding.confirmDuressPassword.isEnabled = editing
                 binding.cancelDuressPassword.isEnabled = !saving
+                binding.cancelDuressPassword.setText(
+                    if (state.passwordSaved) android.R.string.ok else android.R.string.cancel
+                )
                 saveInProgressBackHandler.isEnabled = saving
+                if (state.passwordSaved) binding.duressPasswordInput.text?.clear()
                 binding.duressPasswordLayout.error = when (state) {
                     State.INVALID_PASSWORD -> getString(
                         R.string.duress_password_required,
@@ -77,12 +83,10 @@ class DuressPasswordEditorFragment : PasswordTriggerEditorFragment(
                         LENGTH_RANGE.last
                     )
                     State.SAVE_FAILED -> getString(R.string.duress_password_save_failed)
+                    State.SAVED_WITHOUT_ENABLING -> getString(R.string.duress_password_saved_trigger_not_enabled)
                     else -> null
                 }
-                if (state == State.SAVED) {
-                    binding.duressPasswordInput.text?.clear()
-                    closeEditor()
-                }
+                if (state == State.SAVED) closeEditor()
             }
         }
     }

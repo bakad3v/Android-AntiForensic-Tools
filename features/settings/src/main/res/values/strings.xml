@@ -45,6 +45,7 @@
     <string name="duress_password_save_and_enable">Save and enable</string>
     <string name="duress_password_required">Enter %1$d to %2$d characters, including a non-space character.</string>
     <string name="duress_password_save_failed">Couldn\'t save the duress password. Try again.</string>
+    <string name="duress_password_saved_trigger_not_enabled">Password saved. Couldn\'t enable the trigger.</string>
     <string name="duress_password_trigger_update_failed">Couldn\'t update the duress password trigger.</string>
     <string name="duress_password_trigger_description"><![CDATA[
         <p>When this trigger is enabled, entering the duress password on the device lock screen starts the configured data-clearing actions. The accessibility service must be running.</p>

@@ -4,10 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sonozaki.entities.isValidDuressPassword
 import com.sonozaki.settings.domain.repository.SettingsScreenRepository
+import com.sonozaki.settings.domain.repository.SettingsScreenRepository.DuressPasswordSaveResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.io.IOException
 import java.nio.CharBuffer
@@ -25,14 +25,14 @@ class DuressPasswordEditorVM @Inject constructor(
     val draftText: CharSequence get() = CharBuffer.wrap(draft).asReadOnlyBuffer()
 
     fun updateDraft(text: CharSequence) {
-        if (_state.value == State.SAVING || _state.value == State.SAVED) return
+        if (_state.value == State.SAVING || _state.value.passwordSaved) return
         eraseDraft()
         draft = CharArray(text.length) { index -> text[index] }
         _state.value = State.EDITING
     }
 
     fun save(enableOnSave: Boolean) {
-        if (_state.value == State.SAVING || _state.value == State.SAVED) return
+        if (_state.value == State.SAVING || _state.value.passwordSaved) return
         // Show an inline error before attempting to save an invalid credential.
         if (!isValidDuressPassword(draft)) {
             _state.value = State.INVALID_PASSWORD
@@ -43,11 +43,13 @@ class DuressPasswordEditorVM @Inject constructor(
         viewModelScope.launch {
             val password = draft.copyOf()
             try {
-                // Allow editing without the service and recheck availability if enabling was requested.
-                val enableTrigger = enableOnSave && repository.settings.first().serviceWorking
-                repository.setDuressPassword(password, enableTrigger)
+                val result = repository.setDuressPassword(password, enableOnSave)
+                // A failed activation still leaves a saved password, so clear the draft in both cases.
                 eraseDraft()
-                _state.value = State.SAVED
+                _state.value = when (result) {
+                    DuressPasswordSaveResult.SAVED -> State.SAVED
+                    DuressPasswordSaveResult.TRIGGER_NOT_ENABLED -> State.SAVED_WITHOUT_ENABLING
+                }
             } catch (_: IOException) {
                 _state.value = State.SAVE_FAILED
             } finally {
@@ -66,11 +68,12 @@ class DuressPasswordEditorVM @Inject constructor(
         draft = CharArray(0)
     }
 
-    enum class State {
+    enum class State(val passwordSaved: Boolean = false) {
         EDITING,
         INVALID_PASSWORD,
         SAVING,
         SAVE_FAILED,
-        SAVED
+        SAVED(true),
+        SAVED_WITHOUT_ENABLING(true)
     }
 }
